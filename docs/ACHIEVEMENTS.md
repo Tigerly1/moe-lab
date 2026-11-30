@@ -4,6 +4,13 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-11-30 — #2044 merged with main after the upstream layout change (commit `4ce8718`)
+
+- **Cause of the conflict:** upstream #2082 moved `models/switch_layers.py` → `layers/moe.py`, `SwiGLU` → `layers/common.py`, `gemma4_text.py` → `gemma4_text/layers.py`, and `kernels/__init__.py` no longer re-exports.
+- **Resolution:** hook in `layers/moe.py`; `metal_act` tags in the two new files; direct import from `mlx_lm.kernels.switch_glu_batch`; `__all__` added. Kernel code unchanged. Merge commit, no force-push.
+- **Checked:** 165 tests OK (`test_switch_glu_batch`, `test_kernels`, `test_models`, `test_model_packages`, `test_tuner_trainer`); black / isort / ruff pass. PR is MERGEABLE, +641, 5 files. No benchmark rerun; no CI checks reported yet.
+- **Stale since:** local branch `compose-2053` (built on the old layout); #2053 and #2054 are still open upstream.
+
 ## 2026-11-12 — #2044 reduced to the batch path (commit `61accb9`)
 
 - **Removed:** the T = 1 kernels (gate+up GEMV, down GEMV). One token now takes the generic path; upstream #2053 covers it.
