@@ -52,6 +52,7 @@ def build():
     nn.quantize(model, group_size=64, bits=4)
     model.set_dtype(mx.bfloat16)
     mx.eval(model.parameters())
+    model.eval()  # can_combine refuses a module in training mode
     return model
 
 
@@ -67,7 +68,8 @@ def block(router, experts):
             inds = mx.stop_gradient(mx.argpartition(gates, kth=-K, axis=-1)[..., -K:])
             scores = mx.take_along_axis(gates, inds, axis=-1)
             scores /= mx.sum(scores, axis=-1, keepdims=True)
-        if experts == "combine":
+        one_token = x.size == x.shape[-1]
+        if experts == "combine" and one_token:  # as upstream: more tokens take the generic path
             assert up_glu.can_combine(self.switch_mlp, x)
             return up_glu.switch_glu_combine(self.switch_mlp, x, inds, scores).astype(x.dtype)
         y = self.switch_mlp(x, inds)

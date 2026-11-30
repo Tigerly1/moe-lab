@@ -1,0 +1,8 @@
+arm=base commit=56230fa 17:36:43
+import <thesis>/mlx-lm-arms/base/mlx_lm
+Running warmup..
+Timing with prompt_tokens=128, generation_tokens=256, batch_size=1.
+Trial 1:  prompt_tps=536.649, generation_tps=79.505, peak_memory=14.423, total_time=3.463
+Trial 2:  prompt_tps=536.410, generation_tps=79.237, peak_memory=14.423, total_time=3.475
+Trial 3:  prompt_tps=534.983, generation_tps=79.226, peak_memory=14.424, total_time=3.476
+Averages: prompt_tps=536.014, generation_tps=79.323, peak_memory=14.423

@@ -1,0 +1,11 @@
+arm=pr2054 commit=04ecae9 17:36:16
+import <thesis>/mlx-lm-arms/pr2054/mlx_lm
+<thesis>/moe-lab/.venv-latest/lib/python3.14/site-packages/transformers/configuration_utils.py:723: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+[transformers] `tokenizer_class` is `LlamaTokenizer` but `tokenizer.json` is ByteLevel; loading `TokenizersBackend`. Set `tokenizer_class` to `TokenizersBackend` in `tokenizer_config.json`.
+Running warmup..
+Timing with prompt_tokens=128, generation_tokens=256, batch_size=1.
+Trial 1:  prompt_tps=702.174, generation_tps=127.277, peak_memory=9.101, total_time=2.197
+Trial 2:  prompt_tps=701.199, generation_tps=127.162, peak_memory=9.102, total_time=2.199
+Trial 3:  prompt_tps=702.643, generation_tps=127.373, peak_memory=9.102, total_time=2.195
+Averages: prompt_tps=702.005, generation_tps=127.271, peak_memory=9.102

@@ -1,0 +1,31 @@
+{
+ "layers": 6,
+ "arch": "applegpu_g16s",
+ "peak_gb": 0.66,
+ "variants": {
+  "main": {
+   "us_per_layer": 278.6,
+   "saved_us_per_layer": 0.0,
+   "speedup": 1.0,
+   "logit_err_vs_main": 0.0
+  },
+  "pr2053": {
+   "us_per_layer": 270.3,
+   "saved_us_per_layer": 8.3,
+   "speedup": 1.031,
+   "logit_err_vs_main": 0.00429
+  },
+  "pr2054": {
+   "us_per_layer": 276.6,
+   "saved_us_per_layer": 2.0,
+   "speedup": 1.007,
+   "logit_err_vs_main": 0.00858
+  },
+  "pr2053+2054": {
+   "us_per_layer": 254.5,
+   "saved_us_per_layer": 24.1,
+   "speedup": 1.095,
+   "logit_err_vs_main": 0.00858
+  }
+ }
+}

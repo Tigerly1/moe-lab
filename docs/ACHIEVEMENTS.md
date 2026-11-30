@@ -4,6 +4,24 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-11-30 — upstream #2053 / #2054 measured on M4 Pro (single stream)
+
+`mlx_lm.benchmark -p 128 -g 256 -n 3 -b 1`, base `56230fa` vs PR heads `8467a54` / `04ecae9`, one worktree per arm, 2 interleaved launches each, generation tok/s (mean). **On battery** (power mode normal). Logs: `runs/r14/bench_*_b1_*.log`.
+
+| model | main | #2053 | #2054 |
+|---|---|---|---|
+| Qwen3-30B-A3B | 90.6 | 97.9 (1.08×) | 93.5 (1.03×) |
+| gemma-4-26b-a4b | 78.7 | 83.0 (1.05×) | 78.5 (1.00×) |
+| DeepSeek-V2-Lite | 122.5 | 128.7 (1.05×) | 126.7 (1.03×) |
+| GLM-4.7-Flash | 66.9 | 68.0 (1.02×) | 69.3 (1.04×) |
+| LFM2.5-8B-A1B | 178.4 | 184.7 (1.04×) | 192.0 (1.08×) |
+
+- Prompt tok/s unchanged in every pair (< 3%). Launch-to-launch spread of one arm up to 2.8%, so the 1.02–1.04× entries are near noise.
+- About half the gain the author reports on M5 Ultra (#2053: 1.09–1.13×; #2054: Qwen3 1.06×, LFM2.5 1.18×).
+- Synthetic Qwen3-shape layer (`scripts/r14_upstream_t1.py`, 2 launches): #2053 1.03×, #2054 1.01–1.03×, both 1.10×; logit error vs main 4e-3 to 1e-2.
+- Script fix: the combine arm asserted on the 16-token warm-up and on a model left in training mode.
+- **Not done:** rerun on mains power; the two PRs combined on a real model; B > 1.
+
 ## 2026-11-30 — #2044 merged with main after the upstream layout change (commit `4ce8718`)
 
 - **Cause of the conflict:** upstream #2082 moved `models/switch_layers.py` → `layers/moe.py`, `SwiGLU` → `layers/common.py`, `gemma4_text.py` → `gemma4_text/layers.py`, and `kernels/__init__.py` no longer re-exports.

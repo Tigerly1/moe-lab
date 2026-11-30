@@ -1,0 +1,8 @@
+arm=pr2053 commit=8467a54 17:34:58
+import <thesis>/mlx-lm-arms/pr2053/mlx_lm
+Running warmup..
+Timing with prompt_tokens=128, generation_tokens=256, batch_size=1.
+Trial 1:  prompt_tps=1182.493, generation_tps=186.511, peak_memory=4.986, total_time=1.484
+Trial 2:  prompt_tps=1188.645, generation_tps=184.228, peak_memory=4.987, total_time=1.500
+Trial 3:  prompt_tps=1183.358, generation_tps=186.937, peak_memory=4.987, total_time=1.481
+Averages: prompt_tps=1184.832, generation_tps=185.892, peak_memory=4.987
