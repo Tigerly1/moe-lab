@@ -1,0 +1,19 @@
+{
+ "mlx": "0.32.4",
+ "arch": "applegpu_g16s",
+ "checkout": "b44",
+ "layers": 4,
+ "batch": {
+  "8": {
+   "ms_per_step": 3.713,
+   "us_per_layer": 928.2,
+   "kernel_call_share": 1.0
+  },
+  "32": {
+   "ms_per_step": 8.357,
+   "us_per_layer": 2089.2,
+   "kernel_call_share": 0.976
+  }
+ },
+ "peak_gb": 3.7
+}

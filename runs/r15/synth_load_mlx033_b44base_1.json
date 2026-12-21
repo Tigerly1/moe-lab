@@ -1,0 +1,39 @@
+{
+ "mlx": "0.33.0",
+ "arch": "applegpu_g16s",
+ "checkout": "b44base",
+ "layers": 4,
+ "batch": {
+  "16": {
+   "ms_per_step": 6.02,
+   "us_per_layer": 1504.9,
+   "kernel_call_share": 0.0
+  },
+  "64": {
+   "ms_per_step": 19.207,
+   "us_per_layer": 4801.8,
+   "kernel_call_share": 0.0
+  },
+  "128": {
+   "ms_per_step": 23.185,
+   "us_per_layer": 5796.3,
+   "kernel_call_share": 0.0
+  },
+  "256": {
+   "ms_per_step": 35.889,
+   "us_per_layer": 8972.2,
+   "kernel_call_share": 0.0
+  },
+  "384": {
+   "ms_per_step": 50.291,
+   "us_per_layer": 12572.6,
+   "kernel_call_share": 0.0
+  },
+  "512": {
+   "ms_per_step": 64.026,
+   "us_per_layer": 16006.6,
+   "kernel_call_share": 0.0
+  }
+ },
+ "peak_gb": 3.7
+}

@@ -4,6 +4,29 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-21 — #2044 on MLX 0.33.0: the gain shrinks but holds (synthetic layer only)
+
+MLX 0.33.0 (2026-12-18) changed the stock `affine_qmv` loop (mlx#5100), i.e. the baseline of every #2044 number. Checked with `scripts/r15_synth_batch.py`: 4 layers of Qwen3-30B-A3B shape (D=2048, F=768, 128 experts, top-8, affine 4-bit / 64, bf16), random weights, each batch row with its own random tokens, batched decode, ms per step, 2 launches per arm. Arms: `bf0446b` (base) vs `4ce8718` (PR head). On battery. Files: `runs/r15/synth_*.json`.
+
+| MLX | B (load) | base ms | PR ms | gain |
+|---|---|---|---|---|
+| 0.32.4 | 8 (0.5) | 4.04 / 4.04 | 3.79 / 3.71 | 1.07–1.09× |
+| 0.32.4 | 32 (2) | 11.39 / 11.36 | 8.26 / 8.36 | 1.36–1.38× |
+| 0.33.0 | 8 (0.5) | 3.56 / 3.54 | 3.41 / 3.37 | 1.04–1.05× |
+| 0.33.0 | 16 (1) | 6.02 / 6.01 | 5.26 / 5.27 | 1.14× |
+| 0.33.0 | 32 (2) | 10.69 / 10.61 | 8.32 / 8.25 | 1.29× |
+| 0.33.0 | 64 (4) | 19.21 / 19.19 | 12.22 / 12.19 | 1.57× |
+| 0.33.0 | 128 (8) | 23.18 / 23.17 | 19.20 / 19.22 | 1.21× |
+| 0.33.0 | 256 (16) | 35.89 / 35.85 | 34.56 / 34.63 | 1.04× |
+| 0.33.0 | 384 (24) | 50.29 / 50.28 | 50.30 / 50.35 | 1.00× |
+| 0.33.0 | 512 (32) | 64.03 / 63.97 | 63.99 / 64.15 | 1.00× (gate falls back) |
+
+- **Baseline moved:** the stock path is 12% faster at B=8 and 6% faster at B=32 on 0.33.0. The PR path is unchanged at B=32.
+- **Gate still safe for this shape:** no load from 0.5 to 24 is slower than stock; the gain reaches zero exactly at the limit (24). The largest gain is at load 4.
+- **Kernels on 0.33.0:** `tests.test_switch_glu_batch` + `tests.test_kernels` 14 OK.
+- **Not a model number.** Random weights route almost uniformly, the unfavourable case for grouping: on 0.32.4 this probe gives 1.08× / 1.37× where the real Qwen3 gave 1.20× / 1.56×. The real-model gain on 0.33.0 is **not measured**: the MLX checkpoints are no longer on disk (only GGUF copies), and a 17 GB download was not started without asking.
+- **Not checked on 0.33.0:** the small-expert limit (load ≤ 8 when D·F < 1.5M), other shapes, M5.
+
 ## 2026-11-30 — upstream #2053 / #2054 measured on M4 Pro (single stream)
 
 `mlx_lm.benchmark -p 128 -g 256 -n 3 -b 1`, base `56230fa` vs PR heads `8467a54` / `04ecae9`, one worktree per arm, 2 interleaved launches each, generation tok/s (mean). **On battery** (power mode normal). Logs: `runs/r14/bench_*_b1_*.log`.
