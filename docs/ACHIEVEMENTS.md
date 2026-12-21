@@ -4,6 +4,19 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-21 — single chat with a long context: #2044 changes nothing (as intended)
+
+`PROMPT=4096 scripts/r15_ab.sh .venv-mlx033 mlx033p4096 1 2`: Qwen3-30B-A3B-4bit, MLX 0.33.0, one request, 4096-token prompt, 256 generated tokens, base `bf0446b` vs PR head `4ce8718`, 2 interleaved launches, mains power. Logs: `runs/r15/mlx033p4096_b1_*.log`.
+
+| | base | PR |
+|---|---|---|
+| prompt tok/s | 690.4 / 681.2 | 688.7 / 693.4 |
+| generation tok/s | 74.4 / 75.6 | 74.7 / 75.7 |
+
+- The prompt goes in 2048-token chunks (load 128, far above the gate), so the stock path runs; decode is one token per step, which the gate also leaves to the stock path.
+- First direct measurement of B=1 after the reduction to the batch path: the Python-side gate check on every SwitchGLU call costs nothing visible (differences below the launch-to-launch spread of ~1.5%).
+- **Not measured:** contexts beyond 4096 tokens, other models.
+
 ## 2026-12-21 — single chat: #2044 shortens the time to first token of a 9–257-token message by 5–36%
 
 `scripts/r16_ttft.py`, real Qwen3-30B-A3B-4bit, MLX 0.33.0, M4 Pro on mains, base `bf0446b` vs PR head `4ce8718`, 2 launches per arm. One chat, no batching: a message of N tokens through `generate_step` (N − 1 tokens in one prefill call, then one decode step), time until the first token, median of 5 warm calls. Real text (the checkout's README). Files: `runs/r16/ttft_mlx033_*.json`.
@@ -31,7 +44,7 @@ Follow-up turn (512 tokens already in the prompt cache):
 | 257 | 420 / 427 | 399 / 398 | 6% (1.06×) |
 
 - The kernels take the prefill call of every layer for all six lengths (T = 8…256, load 0.5…16 on this model).
-- **Kernel compilation per token count is not a problem:** the kernels are templated on T, so every new message length compiles them again, but the first call of a length is only -4 to 18 ms slower than the warm median (within run-to-run noise at N = 257).
+- **Kernel compilation per token count is not a problem:** the kernels are templated on T, so every new message length compiles them again, but the first call of a length is within −5 to +18 ms of the warm median (+2 ms typical), i.e. inside the run-to-run noise.
 - **Absolute saving is small:** 5–50 ms per turn. It matters for many short turns (tool loops), not for one long answer.
 - The best case is a ~33-token message (139 → 91 ms). At 257 tokens the gain is 5%; longer prompts fall back to the stock path (load > 24) or gain nothing.
 - **Not measured:** other models, MLX 0.32.4, M5 (the gate there keeps the stock path from load 4, i.e. from 64 tokens on this model), decode steps that verify several tokens (speculative decoding, MTP).

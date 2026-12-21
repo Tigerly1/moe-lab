@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Round 15: mlx-lm#2044 against its base on one MLX version, one process per run, arms interleaved.
-#   scripts/r15_ab.sh <venv-dir> <tag> <batch> <rounds> [model] [first-round]
+#   [PROMPT=128] scripts/r15_ab.sh <venv-dir> <tag> <batch> <rounds> [model] [first-round]
 # Arms are git worktrees next to the PR checkout: mlx-lm-arms/b44base (base commit) and mlx-lm-arms/b44 (PR head).
 # Logs go to runs/r15/<tag>_b<batch>_<arm>_<round>.log, with paths relative to the thesis folder.
 set -e
@@ -15,7 +15,7 @@ for r in $(seq $FIRST $((FIRST + ROUNDS - 1))); do
       cd $ROOT/mlx-lm-arms/$arm
       echo "arm=$arm commit=$(git rev-parse --short HEAD) model=$MODEL $(date +%H:%M:%S) power=$(pmset -g batt | head -1 | sed "s/.*'\(.*\)'.*/\1/")"
       HF_HUB_OFFLINE=1 PYTHONPATH=. $ROOT/$VENV/bin/python -c "import mlx.core as mx, mlx_lm, os; print('mlx', mx.__version__, 'import', os.path.relpath(os.path.dirname(mlx_lm.__file__), '$ROOT'))"
-      HF_HUB_OFFLINE=1 PYTHONPATH=. $ROOT/$VENV/bin/python -m mlx_lm.benchmark --model $MODEL -p 128 -g 256 -n 3 -b $B 2>&1 | sed "s#$ROOT/##g"
+      HF_HUB_OFFLINE=1 PYTHONPATH=. $ROOT/$VENV/bin/python -m mlx_lm.benchmark --model $MODEL -p ${PROMPT:-128} -g 256 -n 3 -b $B 2>&1 | sed "s#$ROOT/##g"
     ) > $L 2>&1
     echo "$TAG b$B $arm $r: $(grep Averages $L)"
   done
