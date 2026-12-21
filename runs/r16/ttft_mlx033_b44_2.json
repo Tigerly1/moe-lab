@@ -1,0 +1,70 @@
+{
+ "mlx": "0.33.0",
+ "model": "mlx-community/Qwen3-30B-A3B-4bit",
+ "checkout": "b44",
+ "fresh": {
+  "9": {
+   "cold_ms": 60.0,
+   "warm_ms": 55.2,
+   "warm_min_ms": 53.0,
+   "kernel_layers": 1.0
+  },
+  "17": {
+   "cold_ms": 69.4,
+   "warm_ms": 67.6,
+   "warm_min_ms": 65.5,
+   "kernel_layers": 1.0
+  },
+  "33": {
+   "cold_ms": 96.7,
+   "warm_ms": 93.0,
+   "warm_min_ms": 91.9,
+   "kernel_layers": 1.0
+  },
+  "65": {
+   "cold_ms": 136.9,
+   "warm_ms": 136.0,
+   "warm_min_ms": 133.3,
+   "kernel_layers": 1.0
+  },
+  "129": {
+   "cold_ms": 227.0,
+   "warm_ms": 215.7,
+   "warm_min_ms": 215.1,
+   "kernel_layers": 1.0
+  },
+  "257": {
+   "cold_ms": 374.9,
+   "warm_ms": 376.9,
+   "warm_min_ms": 376.3,
+   "kernel_layers": 1.0
+  }
+ },
+ "cached": {
+  "9": {
+   "warm_ms": 52.2,
+   "warm_min_ms": 51.5
+  },
+  "17": {
+   "warm_ms": 69.3,
+   "warm_min_ms": 68.4
+  },
+  "33": {
+   "warm_ms": 95.0,
+   "warm_min_ms": 93.7
+  },
+  "65": {
+   "warm_ms": 139.5,
+   "warm_min_ms": 138.4
+  },
+  "129": {
+   "warm_ms": 224.7,
+   "warm_min_ms": 222.8
+  },
+  "257": {
+   "warm_ms": 398.2,
+   "warm_min_ms": 397.5
+  }
+ },
+ "peak_gb": 16.55
+}

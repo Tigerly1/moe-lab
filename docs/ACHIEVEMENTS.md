@@ -4,6 +4,38 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-21 — single chat: #2044 shortens the time to first token of a 9–257-token message by 5–36%
+
+`scripts/r16_ttft.py`, real Qwen3-30B-A3B-4bit, MLX 0.33.0, M4 Pro on mains, base `bf0446b` vs PR head `4ce8718`, 2 launches per arm. One chat, no batching: a message of N tokens through `generate_step` (N − 1 tokens in one prefill call, then one decode step), time until the first token, median of 5 warm calls. Real text (the checkout's README). Files: `runs/r16/ttft_mlx033_*.json`.
+
+Empty cache:
+
+| new tokens | base ms | PR ms | faster by |
+|---|---|---|---|
+| 9 | 61 / 60 | 53 / 55 | 11% (1.12×) |
+| 17 | 87 / 86 | 64 / 68 | 24% (1.31×) |
+| 33 | 140 / 138 | 89 / 93 | 35% (1.53×) |
+| 65 | 179 / 178 | 137 / 136 | 24% (1.31×) |
+| 129 | 248 / 248 | 220 / 216 | 12% (1.14×) |
+| 257 | 397 / 396 | 377 / 377 | 5% (1.05×) |
+
+Follow-up turn (512 tokens already in the prompt cache):
+
+| new tokens | base ms | PR ms | faster by |
+|---|---|---|---|
+| 9 | 61 / 61 | 53 / 52 | 14% (1.16×) |
+| 17 | 89 / 89 | 68 / 69 | 23% (1.29×) |
+| 33 | 144 / 142 | 94 / 95 | 34% (1.52×) |
+| 65 | 182 / 181 | 138 / 140 | 24% (1.31×) |
+| 129 | 257 / 256 | 224 / 225 | 12% (1.14×) |
+| 257 | 420 / 427 | 399 / 398 | 6% (1.06×) |
+
+- The kernels take the prefill call of every layer for all six lengths (T = 8…256, load 0.5…16 on this model).
+- **Kernel compilation per token count is not a problem:** the kernels are templated on T, so every new message length compiles them again, but the first call of a length is only -4 to 18 ms slower than the warm median (within run-to-run noise at N = 257).
+- **Absolute saving is small:** 5–50 ms per turn. It matters for many short turns (tool loops), not for one long answer.
+- The best case is a ~33-token message (139 → 91 ms). At 257 tokens the gain is 5%; longer prompts fall back to the stock path (load > 24) or gain nothing.
+- **Not measured:** other models, MLX 0.32.4, M5 (the gate there keeps the stock path from load 4, i.e. from 64 tokens on this model), decode steps that verify several tokens (speculative decoding, MTP).
+
 ## 2026-12-21 — #2044 on the real Qwen3-30B-A3B, MLX 0.33.0 and 0.32.4: the gain holds
 
 `scripts/r15_ab.sh`: `mlx_lm.benchmark -p 128 -g 256 -n 3 -b N`, base `bf0446b` vs PR head `4ce8718`, one process per run, arms interleaved, 2 launches, mains power. Model re-downloaded (the MLX checkpoints had been removed from disk). Logs: `runs/r15/mlx*_b*_*.log`.
