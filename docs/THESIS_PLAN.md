@@ -49,6 +49,37 @@
   - a portability section comparing TPU, H100 and M4
 - **Write-up:** blog post in scaling-book style, then arXiv and a workshop (ES-FoMo @ ICML, MLSys workshops, EuroMLSys).
 
+## Status (2026-12-21) — supersedes the table below
+
+Structure the author plans: problem → CPU vs GPU and where the GPU came from → GPU architectures (NVIDIA, Apple) → LLMs and MoE → experiments → code. Mapped to the drafts in `docs/thesis/` (all dated 2026-11-07, written before most measurements):
+
+| part | draft | data ready | missing |
+|---|---|---|---|
+| Problem, research questions | `rozdzial1_wstep.md` | — | rewrite the RQs to what was actually studied (below) |
+| CPU vs GPU, origin of the GPU | none | — | new section, 3–5 pages |
+| GPU architectures | `rozdzial2_podstawy.md` §2.4–2.6 | bandwidth and roofline numbers for the M4 Pro | NVIDIA numbers of our own |
+| LLMs, MoE, quantization | `rozdzial2_podstawy.md` §2.1–2.3 | model shapes incl. Qwen4 (256 experts), Mistral-5 family (512, k=10) | — |
+| Related work | `rozdzial3_prace_pokrewne.md` | upstream state: mlx-lm #2053 / #2054, MLX `grouped_mm` (CUDA, mlx#4390), mlx#5095 | add these |
+| Model and method | `rozdzial4_model_analityczny.md` | load = T·k/E as the governing variable; A/B protocol (interleaved processes, 2 launches) | fit the gain-vs-load curve |
+| Code | `rozdzial5_implementacja.md` | tile kernels of mlx-lm#2044 (MAP, gate+up, down), gate, gradient path | rewrite to the PR's final shape |
+| Experiments | `rozdzial6_ewaluacja.md` | see list | rewrite |
+| Threats, conclusions | `rozdzial7_zagrozenia.md` | — | update |
+
+Experiments with data (see `docs/ACHIEVEMENTS.md` for each):
+1. Batched decode, real models, M4 Pro: Qwen3 1.18× (B=8) and 1.52× (B=32) on MLX 0.33.0; 1.21× / 1.60× on 0.32.4; five models on 0.32.4 (1.20–1.35× and 1.38–1.71×).
+2. Gain vs load on a synthetic Qwen3-shape layer, MLX 0.33.0: 1.05× at load 0.5, peak 1.57× at load 4, 1.00× at 24.
+3. Single stream: our own T = 1 kernels gave 1.03–1.08× and were dropped; upstream #2053 / #2054 measured on the M4 Pro at 1.02–1.08× / 1.00–1.08× (their author reports about twice that on an M5 Ultra).
+4. Accuracy against fp32: worst case 4.99e-3 (tile kernels) vs 7.94e-3 (`gather_qmm`) over 1,136 synthetic cases.
+5. Baseline drift: MLX 0.33.0 made the stock path 7–18% faster; every number is tied to an MLX version.
+
+Open, in order of value for the thesis:
+1. **NVIDIA** (half of the title): nothing measured. Same load sweep on a rented GPU; MLX's CUDA backend now has `grouped_mm`, so stock-vs-grouped can be measured there with the same script shape.
+2. Qwen4-35B-A3B (256 experts): the model people run now; needs upstream #2140 and a download.
+3. M5 / M6: the gate there (load < 4) is a safety limit, not a measurement.
+4. Share of top-downloaded MoE checkpoints the gate accepts (formats, k).
+
+Upstream PR state: mlx-lm#2044 open, mergeable, unreviewed since 2026-11-07; its description is stale and must be rewritten by the author (repo policy on AI-written posts). The thesis does not depend on the merge.
+
 ## Status (2026-11-07, morning)
 | RQ | status | evidence |
 |---|---|---|

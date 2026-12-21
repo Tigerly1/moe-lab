@@ -4,7 +4,25 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
-## 2026-12-21 — #2044 on MLX 0.33.0: the gain shrinks but holds (synthetic layer only)
+## 2026-12-21 — #2044 on the real Qwen3-30B-A3B, MLX 0.33.0 and 0.32.4: the gain holds
+
+`scripts/r15_ab.sh`: `mlx_lm.benchmark -p 128 -g 256 -n 3 -b N`, base `bf0446b` vs PR head `4ce8718`, one process per run, arms interleaved, 2 launches, mains power. Model re-downloaded (the MLX checkpoints had been removed from disk). Logs: `runs/r15/mlx*_b*_*.log`.
+
+| MLX | B | base tok/s | PR tok/s | gain |
+|---|---|---|---|---|
+| 0.32.4 | 8 | 168.2 / 167.9 | 202.8 / 203.1 | 1.21× |
+| 0.32.4 | 32 | 222.8 / 223.8 | 356.8 / 355.9 | 1.60× |
+| 0.33.0 | 8 | 198.4 / 198.4 | 234.2 / 233.5 | 1.18× |
+| 0.33.0 | 32 | 238.9 / 239.9 | 361.9 / 364.6 | 1.52× |
+
+- Prompt tok/s unchanged in every pair (808–828).
+- **Closes an open caveat:** the B=8 / B=32 numbers had not been re-measured since the reduction to the batch path (`61accb9`) and the merge with the new layout (`4ce8718`). On the old MLX they reproduce (was 166 → 200 and 220 → 345).
+- **MLX 0.33.0 moved the baseline** (base +18% at B=8, +7% at B=32) and the gain went from 1.21× / 1.60× to 1.18× / 1.52×.
+- The synthetic probe below understates the real gain (1.05× / 1.29× on 0.33.0), as expected from its near-uniform routing.
+- Memory: peak 20.2 GB at B=32; swap use rose by ~1.4 GB during the last two B=32 runs (a VM of the user was running), free memory 73–75% throughout.
+- **Not re-measured:** the other four models (not on disk), the B=1 prefill, M5.
+
+## 2026-12-21 — #2044 on MLX 0.33.0, synthetic layer and load sweep
 
 MLX 0.33.0 (2026-12-18) changed the stock `affine_qmv` loop (mlx#5100), i.e. the baseline of every #2044 number. Checked with `scripts/r15_synth_batch.py`: 4 layers of Qwen3-30B-A3B shape (D=2048, F=768, 128 experts, top-8, affine 4-bit / 64, bf16), random weights, each batch row with its own random tokens, batched decode, ms per step, 2 launches per arm. Arms: `bf0446b` (base) vs `4ce8718` (PR head). On battery. Files: `runs/r15/synth_*.json`.
 
@@ -24,7 +42,7 @@ MLX 0.33.0 (2026-12-18) changed the stock `affine_qmv` loop (mlx#5100), i.e. the
 - **Baseline moved:** the stock path is 12% faster at B=8 and 6% faster at B=32 on 0.33.0. The PR path is unchanged at B=32.
 - **Gate still safe for this shape:** no load from 0.5 to 24 is slower than stock; the gain reaches zero exactly at the limit (24). The largest gain is at load 4.
 - **Kernels on 0.33.0:** `tests.test_switch_glu_batch` + `tests.test_kernels` 14 OK.
-- **Not a model number.** Random weights route almost uniformly, the unfavourable case for grouping: on 0.32.4 this probe gives 1.08× / 1.37× where the real Qwen3 gave 1.20× / 1.56×. The real-model gain on 0.33.0 is **not measured**: the MLX checkpoints are no longer on disk (only GGUF copies), and a 17 GB download was not started without asking.
+- **Not a model number.** Random weights route almost uniformly, the unfavourable case for grouping: on 0.32.4 this probe gives 1.08× / 1.37× where the real Qwen3 gives 1.21× / 1.60× (entry above).
 - **Not checked on 0.33.0:** the small-expert limit (load ≤ 8 when D·F < 1.5M), other shapes, M5.
 
 ## 2026-11-30 — upstream #2053 / #2054 measured on M4 Pro (single stream)

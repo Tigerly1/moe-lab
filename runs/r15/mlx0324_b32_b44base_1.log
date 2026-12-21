@@ -1,0 +1,8 @@
+arm=b44base commit=bf0446b model=mlx-community/Qwen3-30B-A3B-4bit 11:42:11 power=AC Power
+mlx 0.32.4 import mlx-lm-arms/b44base/mlx_lm
+Running warmup..
+Timing with prompt_tokens=128, generation_tokens=256, batch_size=32.
+Trial 1:  prompt_tps=818.506, generation_tps=222.549, peak_memory=20.224, total_time=41.790
+Trial 2:  prompt_tps=815.821, generation_tps=222.562, peak_memory=20.224, total_time=41.792
+Trial 3:  prompt_tps=826.322, generation_tps=223.354, peak_memory=20.224, total_time=41.598
+Averages: prompt_tps=820.217, generation_tps=222.822, peak_memory=20.224
