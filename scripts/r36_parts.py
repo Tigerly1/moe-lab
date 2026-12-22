@@ -21,6 +21,7 @@ from mlx_lm.models.cache import make_prompt_cache
 sys.path.insert(0, str(Path(__file__).parent))
 import r31_qwen36 as k
 import r33_overlap
+import r37_one_kernel
 import r31_time
 from r27_full_qwen4 import digest, guard
 from r34_late_state import Step as Late, flush
@@ -96,11 +97,14 @@ def main():
     stock_net, stock_moe = linear.__call__, block.__call__
     calls = {"net": 0, "moe": 0}
 
-    def net(self, x, mask=None, cache=None):
+    def attention(delta):
+        return lambda self, x, mask=None, cache=None: net(self, x, mask, cache, delta)
+
+    def net(self, x, mask=None, cache=None, delta=k.delta):
         if x.shape[:2] != (1, 1) or mask is not None or cache is None or cache[1] is None:
             return stock_net(self, x, mask, cache)
         calls["net"] += 1
-        y, cache[0], cache[1] = k.delta(self, x, cache[0], cache[1])
+        y, cache[0], cache[1] = delta(self, x, cache[0], cache[1])
         cache.advance(1)
         return y
 
@@ -113,7 +117,7 @@ def main():
         return call
 
     ours, late, traced, traced_ours = one(r33_overlap.moe), Late(), Traced(), Traced()
-    arms = {"stock": {}, "attention block": {"net": net}, "MoE block": {"moe": ours}, "both blocks": {"net": net, "moe": ours},
+    arms = {"stock": {}, "attention block": {"net": net}, "attention one kernel": {"net": attention(r37_one_kernel.delta)}, "MoE block": {"moe": ours}, "one kernel + MoE block": {"net": attention(r37_one_kernel.delta), "moe": ours}, "both blocks": {"net": net, "moe": ours},
             "traced layers only": {"step": traced}, "traced + both blocks": {"step": traced_ours, "net": net, "moe": ours},
             "#2053": {"moe": one(theirs(False))}, "#2053 + #2054": {"moe": one(theirs(True))}, "whole step (round 34)": {"step": late}}
     if "ARMS" in os.environ:
@@ -125,13 +129,16 @@ def main():
         linear.__call__, block.__call__ = p.get("net", stock_net), p.get("moe", stock_moe)
         type(lm).__call__ = (lambda self, *x, **y: p["step"](self, *x, **y)) if "step" in p else k.stock_model
 
+    windows = {}
+
     def go(a, start, n, keep=False):
         use(a)
-        cache, h, toks = copy.deepcopy(start), hashlib.sha256(), []
+        cache, h, toks, at = copy.deepcopy(start), hashlib.sha256(), [], []
         for i, (t, lp) in enumerate(generate_step(mx.array(text[CTX:]), m, max_tokens=n, prompt_cache=cache)):
             if i == 0:
                 t0 = time.perf_counter()
             toks.append(t)
+            at.append(time.perf_counter())
             if keep:
                 digest(h, lp)
         ms = (time.perf_counter() - t0) / (n - 1) * 1e3
@@ -142,6 +149,8 @@ def main():
                 if isinstance(a, mx.array):
                     digest(h, a)
             return toks, h.hexdigest()
+        if n > 256:  # a long answer: ms per token in each stretch of 128 tokens
+            windows.setdefault(a, []).append([(at[i + 127] - at[i]) / 127 * 1e3 for i in range(0, n - 127, 128)])
         return ms
 
     with wired_limit(m, [generation_stream]):
@@ -162,7 +171,7 @@ def main():
                     ms[a].append(t)
     for a, v in ms.items():
         print(f"{CTX:5d}  {a:24s}{statistics.median(v):7.2f} ms ({min(v):.2f} to {max(v):.2f})  {statistics.median(s / x for s, x in zip(ms['stock'], v)):.3f}x  same bits: {same[a]}", flush=True)
-    json.dump({"full_model": full, "context": CTX, "same_bits": same, "ms": ms, "peak_gb": mx.get_peak_memory() / 1e9}, open(sys.argv[2], "w"), indent=1)
+    json.dump({"full_model": full, "context": CTX, "same_bits": same, "ms": ms, "windows": windows, "peak_gb": mx.get_peak_memory() / 1e9}, open(sys.argv[2], "w"), indent=1)
 
 
 if __name__ == "__main__":

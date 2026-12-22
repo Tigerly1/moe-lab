@@ -4,6 +4,19 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-23 — linear attention of Qwen3.6 in one kernel, and the gain over a long answer (stand-in)
+
+One kernel does everything between the four projections and `out_proj` for one token. It never reads quantized weights. `scripts/r37_one_kernel.py`, `runs/r37/`. Stand-in of the Qwen3.6 shape with repeated layers, M4 Pro, MLX 0.33.0, two launches each.
+
+| what | gain | same bits |
+|---|---|---|
+| one kernel, no weight decoding | 1.043x / 1.047x | yes |
+| two kernels with weight decoding (round 26) | 1.034x / 1.041x | yes |
+| one kernel + MoE block, answer of 768 tokens | 1.183x / 1.185x | yes |
+
+- **The gain does not fade in a long answer:** 1.180-1.187x in each stretch of 128 tokens, both launches.
+- **Not checked yet:** the full Qwen3.6, other weight formats, other chips.
+
 ## 2026-12-23 — Qwen3.6, piece by piece: two blocks alone give 1.18x of the 1.23x, bit-identical (stand-in)
 
 Which piece would be worth a small pull request? Each arm replaces one block's `__call__` for one token and leaves the rest of mlx-lm (main bd0c171, with its packed delta kernel) as it is. `scripts/r36_parts.py`, `runs/r36/`. Two launches at context 46, one at 4000.
