@@ -2,7 +2,7 @@
 
     cd <mlx-lm main checkout> && PYTHONPATH=. python <this file> <model folder> out.json
 With only the first shard in the folder it builds a stand-in: layers 0 to 7 five times, the embedding as lm_head and
-random tokens. Greedy; every run starts from a copy of one cache that stock code filled. Stops if swap grows by 0.5 GB.
+random tokens. Set CODED=1 for a third arm, the coded scales of r32_coded.py. Greedy; every run starts from a copy of one cache that stock code filled. Stops if swap grows by 0.5 GB.
 """
 
 import copy
@@ -27,6 +27,7 @@ import hashlib
 
 from r27_full_qwen4 import ROOT, SWAP0, digest, guard, swap
 from r31_qwen36 import Step, stock_model, supported
+from r33_overlap import Step as Overlap
 
 N, ROUNDS = int(os.environ.get("N", 64)), int(os.environ.get("ROUNDS", 3))
 CONTEXTS = [int(c) for c in os.environ.get("CONTEXTS", "46,4000").split(",")]
@@ -77,11 +78,21 @@ def main():
         text = load_tokenizer(path).encode("".join((ROOT / "docs" / f).read_text() for f in ("RESULTS.md", "RESEARCH.md", "ACHIEVEMENTS.md")))
     else:
         text = mx.random.randint(0, 248000, (20000,), key=mx.random.key(1)).tolist()
-    arms = {"stock": None, "kernels": Step()}
+    arms, stock_linear = {"stock": None, "kernels": Step(), "overlap": Overlap()}, nn.QuantizedLinear.__call__
+    if os.environ.get("CODED"):
+        import r32_coded
+
+        print(f"groups that keep their stored scale: {r32_coded.add_codes(m):.3%}, {mx.get_active_memory() / 1e9:.1f} GB with the codes", flush=True)
+        arms["coded"] = r32_coded.Step()
+
+    def head(l, x):
+        """lm_head for one token with coded scales; every other matmul as it was."""
+        return r32_coded.qmv(l, x) if l is m.lm_head and x.shape[:2] == (1, 1) else stock_linear(l, x)
 
     def use(arm):
         step = arms[arm]
         qwen35.Qwen3_5TextModel.__call__ = (lambda self, *a, **k: step(self, *a, **k)) if step else stock_model
+        nn.QuantizedLinear.__call__ = head if arm == "coded" else stock_linear
 
     def go(arm, ctx, start, n, keep=False):
         use(arm)
@@ -119,7 +130,7 @@ def main():
             out[ctx] = {"same_bits": same, "different_tokens_in_text": len(set(ref[0])), "ms": ms}
             for a, v in ms.items():
                 print(f"{ctx:6d}  {a:10s}{statistics.median(v):7.2f} ms ({min(v):.2f} to {max(v):.2f})  {1e3 / statistics.median(v):5.1f} tok/s  {statistics.median(s / x for s, x in zip(ms['stock'], v)):.3f}x  same bits: {same[a]}", flush=True)
-    used = len(arms["kernels"].params)
+    used = min(len(s.params) for s in arms.values() if s)
     assert used == len({id(l) for l in lm.layers}), used
     out |= {"peak_gb": mx.get_peak_memory() / 1e9, "swap_mb": [SWAP0, swap()]}
     print(f"peak {out['peak_gb']:.1f} GB, swap {SWAP0:.0f} -> {swap():.0f} MB, layers on the fast path {used}")

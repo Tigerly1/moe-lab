@@ -4,6 +4,22 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-22 — full Qwen3.6: 1.20x with the shared expert running during the router, bit-identical
+
+The two router launches read almost nothing, so the memory waits. The shared expert does not depend on the router: its gate and up rows now run beside the router matmul, its down rows beside the top-8 choice. Same arithmetic, another launch. Same machine and model as the entry below; two launches. `scripts/r33_*.py`, `runs/r33/`.
+
+| arm | context 46, ms | gain | context 4000, ms | gain |
+|---|---|---|---|---|
+| stock mlx-lm | 10.99 / 10.97 | 1.00x | 11.53 / 11.50 | 1.00x |
+| kernels of round 31 | 9.40 / 9.39 | 1.17x / 1.17x | 9.92 / 9.93 | 1.16x / 1.16x |
+| + overlap | 9.20 / 9.17 (109 tok/s) | **1.20x / 1.20x** | 9.69 / 9.73 (103 tok/s) | **1.19x / 1.18x** |
+
+- **Per block:** 98.9 -> 94.1 and 97.6 -> 92.8 us on uncached weights.
+- **Bits:** tokens, log-probabilities and caches equal stock at both contexts. 7 broken kernels, 7 caught (`check.txt`), with 2000 shared gates compared one by one.
+- Not searched: whether another engine already does this.
+
+**Dropped (round 32): coded scales in the whole step.** Same bits, but 9.47 -> 9.77 ms on the stand-in. The expert kernels lose 316 us per token; everything else together gains about 90 us, 1%. `r32_ablation.py`, one launch.
+
 ## 2026-12-22 — the kernels carry over: full Qwen3.6-35B-A3B, one chat, 1.15-1.16x faster, bit-identical
 
 The full 4-bit model (`mlx-community/Qwen3.6-35B-A3B-4bit`, 20.4 GB) on real text. M4 Pro on mains, macOS 26.6.2, MLX 0.33.0, mlx-lm main bd0c171, Chrome open but idle, swap did not move, peak 20.4 GB. Greedy, 3 interleaved rounds of 64 tokens, two launches. `scripts/r31_*.py`, `runs/r31/`.
@@ -24,7 +40,7 @@ ms per token (tok/s), launch 1 / 2:
 ### Tried on the way
 
 - **The scales of MLX 4-bit weights are redundant.** `mx.quantize` stores bias = the edge of a group and scale = bf16(edge / whole number). Checked: all 580 million groups read from Qwen4 and all 510 million of Qwen3.6 follow this or have bias 0. A 4-bit code can replace the 16-bit scale: 4.2% fewer bytes, same weights. Whether this is known was not searched.
-- **It saves about 3% of a matmul, same bits.** With a table of reciprocals: lm_head 1104 -> 1068 us, `in_proj_qkv` 50.2 -> 48.6, `out_proj` 31.7 -> 30.7. With a division instead of the table everything gets slower. Not yet in the model; an estimate for the whole token is 2-2.5%.
+- **It saves about 3% of a matmul, same bits.** With a table of reciprocals: lm_head 1104 -> 1068 us, `in_proj_qkv` 50.2 -> 48.6, `out_proj` 31.7 -> 30.7. With a division instead of the table everything gets slower. In the whole step it did not pay off (round 32, above).
 - **A wrong conclusion, corrected the same day.** The first test read one matrix again and again, so it sat in a cache, and there the coded scales looked slower on small matrices (23 -> 26 us). With a new layer each step, as in the model, they win (`r31_cold.py`, two launches).
 - **Writing the attention state later:** the write costs 10 us per layer, replaying a missed step 1-2 us. Writing every 4th token would save about 0.16 ms (1.7%). An estimate from parts; not built.
 - **The norm with one simdgroup instead of 16:** same bits, slower (8.2 against 4.3 us).

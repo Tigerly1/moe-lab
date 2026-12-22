@@ -17,7 +17,7 @@ Szybciej się nie da, dopóki czytasz te same bajty. Reszta czasu to czekanie je
 
 ![Ściana bajtów](../thesis/fig/byte_wall.png)
 
-Szara część zostaje. Skracać można tylko niebieską. Dlatego ta sama metoda dała 1,43× na Qwen4 i 1,16× na Qwen3.6.
+Szara część zostaje. Skracać można tylko niebieską. Dlatego ta sama metoda dała 1,43× na Qwen4 i 1,20× na Qwen3.6.
 
 ## Skąd biorą się te 1,80 GB
 
@@ -61,6 +61,19 @@ Pomysł ze skalą zmierzony dwa razy, bity za każdym razem równe:
 Lewa kolumna to źle zrobiony test. Mała macierz czytana w kółko zostaje w pamięci podręcznej. Bajty są wtedy prawie za darmo, a widać tylko dodatkowe działania. W modelu każda warstwa ma **inne** wagi i trzeba je przynieść z pamięci. Prawa kolumna to naśladuje i odwraca wniosek.
 
 Pierwsza wersja używała dzielenia i była wolniejsza wszędzie (`lm_head` 1566 µs). Tabela 15 odwrotności to naprawiła. Dzielenie jest na GPU drogie.
+
+W całym modelu ten pomysł i tak przegrał: 9,47 → 9,77 ms. Zwolniły kernele ekspertów, a zysk reszty to tylko 1%. Został w notatkach jako wynik negatywny.
+
+## Co zadziałało: praca w czasie czekania
+
+Router Qwen3.6 czyta pół megabajta i wszyscy na niego czekają. Pamięć stoi wtedy prawie pusta. Wspólny ekspert nie zależy od routera, więc można go policzyć w tym samym czasie:
+
+```text
+było:    router | wybór 8 | 8 ekspertów + wspólny (góra) | 8 ekspertów + wspólny (dół)
+jest:    router + wspólny (góra) | wybór 8 + wspólny (dół) | 8 ekspertów (góra) | 8 ekspertów (dół)
+```
+
+Kroków jest tyle samo i działania są te same. Blok skrócił się z 98 do 93 µs, a cały zysk urósł z 1,17× do 1,20×.
 
 ## Słaby test znowu dał o sobie znać
 

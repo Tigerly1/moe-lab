@@ -1,0 +1,32 @@
+{
+ "mlx": "0.33.0",
+ "full_model": false,
+ "tokens": 64,
+ "46": {
+  "same_bits": {
+   "stock": true,
+   "kernels": true,
+   "overlap": true
+  },
+  "different_tokens_in_text": 33,
+  "ms": {
+   "stock": [
+    11.159951063168664,
+    10.933601855492544
+   ],
+   "kernels": [
+    9.390023145233355,
+    9.390763225152142
+   ],
+   "overlap": [
+    9.177661364129374,
+    9.191010572341463
+   ]
+  }
+ },
+ "peak_gb": 4.28772233,
+ "swap_mb": [
+  6265.0,
+  6265.0
+ ]
+}

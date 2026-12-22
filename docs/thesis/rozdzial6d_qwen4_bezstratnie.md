@@ -1,6 +1,6 @@
 # 6.13. Szybszy token bez zmiany wyniku: Qwen4-35B-A3B
 
-*Szkic roboczy z 22.12.2026. Liczby: `runs/r26/`, `runs/r27/` i `runs/r29/`–`runs/r31/`. Do przepisania własnymi słowami.*
+*Szkic roboczy z 22.12.2026. Liczby: `runs/r26/`, `runs/r27/` i `runs/r29/`–`runs/r33/`. Do przepisania własnymi słowami.*
 
 ## Pytanie
 
@@ -78,10 +78,12 @@ Jedna zepsuta wersja nadal nie jest wykrywana: kolejność 16 sum częściowych 
 | model | zysk | zgodność bitów | pomiar |
 |---|---|---|---|
 | Qwen4-35B-A3B | **1,43×** | tak | pełny model |
-| Qwen3.6-35B-A3B | **1,16×** | tak | pełny model |
+| Qwen3.6-35B-A3B | **1,20×** | tak | pełny model |
 | Qwen3-30B-A3B | 1,06× | tak | zastępnik |
 
-Dla Qwen3.6 zmierzono 10,73 i 10,95 ms w mlx-lm oraz 9,24 i 9,43 ms z nowymi kernelami (kontekst 46, dwa uruchomienia). Przy 4000 tokenów zysk to 1,15× i 1,16×.
+Dla Qwen3.6 zmierzono 10,99 i 10,97 ms w mlx-lm oraz 9,20 i 9,17 ms z nowymi kernelami (kontekst 46, dwa uruchomienia). Przy 4000 tokenów zysk to 1,19× i 1,18×.
+
+Samo przeniesienie kerneli dało 1,16–1,17×. Resztę dało nakładanie: wspólny ekspert liczy się w czasie, gdy pracuje router. Router czyta mało bajtów, więc pamięć wtedy czekała. Działania są te same, zmienia się tylko kernel, który je wykonuje.
 
 Różnicę między modelami tłumaczy liczba bajtów. Token musi przeczytać wagi, których używa, oraz przeczytać i zapisać stan liniowej atencji. Tego czasu łączenie kerneli nie skróci.
 
@@ -90,7 +92,7 @@ Różnicę między modelami tłumaczy liczba bajtów. Token musi przeczytać wag
 | model | bajty na token | samo czytanie | ponad to w mlx-lm | ponad to u nas |
 |---|---|---|---|---|
 | Qwen4 | 2,03 GB | 8,9 ms | 7,8 ms | 2,7 ms |
-| Qwen3.6 | 1,80 GB | 7,9 ms | 3,0 ms | 1,5 ms |
+| Qwen3.6 | 1,80 GB | 7,9 ms | 3,1 ms | 1,3 ms |
 
 Wniosek: zysk zależy od liczby małych, zależnych od siebie operacji. Górną granicę da się policzyć przed napisaniem kernela, z samych nagłówków plików modelu.
 

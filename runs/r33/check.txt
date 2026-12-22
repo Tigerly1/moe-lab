@@ -1,0 +1,10 @@
+stand-in: 40 layers, 4.1 GB, kernels support it: True
+values that differ: {'shared gate': 0, 'router': 0, 'shared hidden': 0, 'picks and weights': 0, 'shared down': 0, 'block': 0}
+broken: FIRST   shared gate: sigmoid of an unrounded sum    {'shared gate': 741, 'block': 28508}
+broken: FIRST   router row 0 left out                       {'router': 100, 'block': 30329}
+broken: SECOND  ties take the smaller index first           {'picks and weights': 387, 'block': 78}
+broken: SECOND  shared down: bias of the wrong group        {'shared down': 204672, 'block': 98219}
+broken: EXPERTS gate * sigmoid not rounded                  {'block': 37667}
+broken: LAST    shared expert added first                   {'block': 55050}
+broken: LAST    shared expert not rounded before the sum    {'block': 27668}
+not caught: 0 of 7

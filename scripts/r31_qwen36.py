@@ -213,7 +213,7 @@ def delta(net, x, conv, state):
     return net.out_proj(y), conv, state
 
 
-def _linear(l, h, r, conv, state):
+def _linear(l, h, r, conv, state, moe=moe):
     h, x = add_norm(h, r, l.input_layernorm)
     r, conv, state = delta(l.linear_attn, x, conv, state)
     h, x = add_norm(h, r, l.post_attention_layernorm)
@@ -229,7 +229,7 @@ def _pre(l, h, r, offset):
     return h, q, k, a.v_proj(x).reshape(1, 1, a.num_key_value_heads, -1).transpose(0, 2, 1, 3), gate
 
 
-def _post(l, h, out, gate):
+def _post(l, h, out, gate, moe=moe):
     r = l.self_attn.o_proj(out.transpose(0, 2, 1, 3).reshape(1, 1, -1) * mx.sigmoid(gate.reshape(1, 1, -1)))
     h, x = add_norm(h, r, l.post_attention_layernorm)
     return h, moe(l.mlp, x)
@@ -257,6 +257,8 @@ def supported(model):
 
 class Step:
     """One trace per kind of layer; the parameters are inputs. Make a new Step after changing weights."""
+
+    parts = (_linear, _pre, _post)
 
     def __init__(self):
         self.fns, self.params, self.ok = {}, {}, {}
@@ -291,10 +293,10 @@ class Step:
         r = -mx.zeros_like(h)  # h + (-0) has the bits of h
         for l, c in zip(model.layers, cache, strict=True):
             if l.is_linear:
-                h, r, c[0], c[1] = self.call(_linear, l, h, r, c[0], c[1])
+                h, r, c[0], c[1] = self.call(self.parts[0], l, h, r, c[0], c[1])
                 c.advance(1)
             else:
-                h, q, k, v, gate = self.call(_pre, l, h, r, mx.array(c.offset))
+                h, q, k, v, gate = self.call(self.parts[1], l, h, r, mx.array(c.offset))
                 k, v = c.update_and_fetch(k, v)
-                h, r = self.call(_post, l, h, scaled_dot_product_attention(q, k, v, cache=c, scale=l.self_attn.scale, mask=None), gate)
+                h, r = self.call(self.parts[2], l, h, scaled_dot_product_attention(q, k, v, cache=c, scale=l.self_attn.scale, mask=None), gate)
         return model.norm(h + r)
