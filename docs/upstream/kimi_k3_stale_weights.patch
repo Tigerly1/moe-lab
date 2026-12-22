@@ -1,0 +1,51 @@
+diff --git a/mlx_lm/models/kimi_k3/layers.py b/mlx_lm/models/kimi_k3/layers.py
+index e9b12b2..32a227b 100644
+--- a/mlx_lm/models/kimi_k3/layers.py
++++ b/mlx_lm/models/kimi_k3/layers.py
+@@ -144,7 +144,9 @@ class KimiK3DeltaAttention(nn.Module):
+                     dtype=mx.float32,
+                 )
+             if self._step is None:
+-                self._step = mx.compile(self._decode_core)
++                # The weights are inputs. As constants they would stay the same after
++                # an update.
++                self._step = mx.compile(self._decode_core, inputs=self)
+             y, conv_state, ssm_state = self._step(x, conv_state, ssm_state)
+             cache[0] = conv_state
+             cache[1] = ssm_state
+diff --git a/tests/test_models.py b/tests/test_models.py
+index 77cfdd3..dfd1272 100644
+--- a/tests/test_models.py
++++ b/tests/test_models.py
+@@ -6184,6 +6184,31 @@ class TestModels(unittest.TestCase):
+         self.assertTrue(mx.allclose(output, expected))
+         self.assertTrue(mx.allclose(state, expected_state))
+ 
++    def test_kimi_k3_step_uses_updated_weights(self):
++        from types import SimpleNamespace
++
++        from mlx_lm.models.kimi_k3.layers import KimiK3DeltaAttention
++
++        args = SimpleNamespace(
++            hidden_size=16,
++            rms_norm_eps=1e-5,
++            linear_attn_config={
++                "num_heads": 2,
++                "head_dim": 8,
++                "short_conv_kernel_size": 4,
++            },
++        )
++        attn, other = KimiK3DeltaAttention(args, 0), KimiK3DeltaAttention(args, 0)
++        attn.eval()
++        other.eval()
++        x = mx.random.normal((1, 1, 16))
++        mx.eval(attn(x, cache=ArraysCache(2)))
++
++        # The step is compiled now. New weights must change its output.
++        attn.update(other.parameters())
++        y = attn(x, cache=ArraysCache(2))
++        self.assertTrue(mx.allclose(y, other(x, cache=ArraysCache(2)), atol=1e-5))
++
+     def test_gated_delta_contract(self):
+         # HF reference recurrence: the helper must not apply any readout scale
+         # of its own, since callers fold the Dk**-0.5 factor into q. Adding a

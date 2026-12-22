@@ -1,0 +1,16 @@
+MLX 0.33.0, 26.6.2, Apple M4 Pro, mlx-lm bd0c171, 2026-12-22
+100 cases; values that differ in any bit, in total: {'add': 0, 'norm': 0, 'down w': 0, 'inject': 0, 'up_mix': 0, 'all: h': 0, 'all: mixed': 0, 'all: inject': 0}
+60 cases; values that differ in any bit, in total: {'experts': 0, 'weights': 0, 'output, same routing': 0, 'whole block': 0}
+ties: experts that differ from argpartition {'rounded': 0, 'few': 0, 'allequal': 0} weights 0 of 2400 each
+8 layers x 3 scales x 24 tokens; values that differ      output   conv state   recurrent state
+  none (must be 0)                                        0            0                 0
+  q not rounded after the norm                       622645            0                 0
+  k not rounded in the update                        510728            0         276051308
+  partial sums added in a line                           91            0          11147533
+  output not rounded before the norm                 663883            0                 0
+  softplus in float32                                288858            0         226159142
+  convolution not rounded                            792281            0         259267434
+  convolution taps in reverse                             1            0               128
+one token, after the update equals a fresh layer with the same weights: False
+one token, after the update equals the output of the OLD weights:       True
+prompt path (T = 2) follows the new weights:                             True

@@ -1,0 +1,16 @@
+MoE block: values that differ          float32 sum   weights   output
+  none (must be 0)                              0         0        0   of 81920 (weights: 320)
+  experts added in reverse                  48648         0        1   of 81920 (weights: 320)
+  expert output not rounded                 81918         0    21005   of 81920 (weights: 320)
+  fused multiply-add in the sum             35158         0        1   of 81920 (weights: 320)
+  gate and up not rounded                   81884         0    52508   of 81920 (weights: 320)
+  silu not rounded                          81131         0    40559   of 81920 (weights: 320)
+  precise exp in the softmax                    0        58        0   of 81920 (weights: 320)
+hyper-connections: values that differ        h   block input   next inject
+  none (must be 0)                           0             0             0
+  streams added in reverse                   0         45282             0
+  norm not rounded before the scale          0         52449            24
+  x * inject not rounded                125199         46986            23
+  down blocks added in reverse               0             6             0
+  down not rounded                           0         27641            76
+  up not rounded                             0         24787             0

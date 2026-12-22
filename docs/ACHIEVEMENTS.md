@@ -4,6 +4,252 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-22 — Qwen4-35B-A3B, one chat: ~1.4x faster per token with bit-identical output (stand-in)
+
+Three sets of Metal kernels for one token, layers traced once, and router weights cast to float32 once. M4 Pro on mains, macOS 26.6.2, MLX 0.33.0, mlx-lm main bd0c171. Code: `scripts/r26_{hyper,moe,delta,model}.py`; results: `runs/r26/`.
+
+**Stand-in, not the full model:** 4 real layers x 10, random embedding and lm_head, one random n-gram layer with small tables. The full Qwen4 has not been run.
+
+With the n-gram layer and MLX's default buffer cache (`r26_full_check.py`), ms per token:
+
+| context | launch | stock | kernels + traced layers | + router cast once |
+|---|---|---|---|---|
+| 64 | 1 | 16.05 | 11.80 (1.36x) | 11.61 (**1.39x**) |
+| 64 | 2 | 16.16 | 11.79 (1.37x) | 11.41 (**1.42x**) |
+| 4096 | 1 | 17.76 | 13.19 (1.35x) | 12.94 (**1.37x**) |
+
+Ratios are medians of same-round ratios. The 4096 row has one launch here; an earlier one without the n-gram layer also gave 1.37x.
+
+Step by step, without the n-gram layer (`ladder_{1,2}.json`): traced layers 1.09x / 1.06x; + hyper-connections 1.19x / 1.18x; + MoE block 1.35x / 1.31x; + linear attention 1.41x / 1.36x; + router cast 1.46x / 1.41x. The cast alone on stock: 1.05x / 1.01x, close to noise.
+
+- **Proof of no loss.** Raw bits of 96 generated tokens, all their log-probabilities and all 102 cache arrays equal stock, at both contexts, also for a prompt of one token. Each kernel is checked on real weights of 10 layers (`bit_checks.txt`).
+- **The checks can fail.** 19 mutants, each with one changed rounding or order of additions, are all detected (`mutants.txt`, `bit_checks.txt`). The first MoE check missed one (experts added in reverse) because the final rounding to bf16 hides it; the sum is now also compared in float32. One further mutant, the order of the 16 partial sums in the RMS norm, was not detected and is confirmed only by reading the code.
+- **A review by a separate agent broke the first version.** The real model has an n-gram layer in layer 2, and the guard would have sent every step to the stock path: 1.0x. Fixed and tested, with guards for other formats, batches and a first token without state.
+- **Bit identity holds for this machine, OS and MLX version.** The kernels are compiled at run time and copy the arithmetic of MLX 0.33.0; rerun the checks after any update.
+- **Not new: the fusion itself.** oMLX (Apache-2.0) already fuses the same parts with fewer dispatches, mlx-serve most of them. I found no claim there of bit identity with mlx-lm for the whole step; that, the mutation tests and an M4 Pro ablation may be ours. No comparison of speed with these engines was made.
+
+### The same on Qwen3-MoE: 1.06x, bit-identical
+
+Stand-in: first 4 layers x 12, real embedding and lm_head (`scripts/r26_qwen3.py`). Router (softmax, top 8, normalisation) in one kernel and experts in two: **1.066x / 1.065x** at context 64 and **1.064x** at 2048 (one launch). Traced layers alone: 1.00x, not needed here. Backlog #30 is therefore not confirmed: the gain of traced layers does not carry over to Qwen3.
+
+### Tried and dropped
+
+- Smaller thread groups for the norm of the hyper-connections: 3.2-3.3 us for 4, 8 or 16 simdgroups.
+- Splitting the long rows of the `down` matmul between simdgroups, same order of additions: 7.4 -> 7.1 us, noise.
+- The first version of the micro-benchmark gave a negative time. It now runs each kernel right after its own empty chain (`r26_micro.py`).
+
+## 2026-12-22 — a bug in mlx-lm main: Kimi K3 keeps old weights in its one-token step
+
+`KimiK3DeltaAttention` compiles its one-token step with the weights as constants. After `update()` (new weights, an adapter) the prompt path uses the new weights and the token path the old ones. Reproduced on a tiny random layer (`scripts/r26_kimi_stale.py`). Fix: `mx.compile(..., inputs=self)`, one line, plus a test that fails on main (`docs/upstream/kimi_k3_stale_weights.patch`). Cost in an isolated layer: 504 -> 517 us per step. No existing report found by keyword search. Loading adapters before the first token, as the command line and the server do, is not affected.
+
+## 2026-12-22 — Qwen4-35B-A3B, one chat: the processor is a bottleneck; compiled layers give ~1.1x with bit-identical output
+
+Speed stand-in: 4 real layers of the 4-bit model (8 to 11) x 10 = 40 layers, random embedding and lm_head, no n-gram layer. MLX 0.33.0, mlx-lm main bd0c171, M4 Pro on mains, peak 3.6 GB. **Chrome was drawing in the background, so the runs are noisy** (stock 15.8 to 17.5 ms between launches); gains are medians of same-round ratios. `scripts/r25_*.py`, `runs/r25/`.
+
+- **Where the time goes.** A step takes 16-17 ms; the main thread computes for 10-12 ms of it, on about 5,700 small operations per token. Reading all weights at 228 GB/s would take 8.2 ms (estimate from sizes).
+- **Correction (same day):** "the processor is a bottleneck" is not proven. Compiled layers and early dispatch do not add up, and most of the step is on the GPU: fusing kernels saved about three times more than tracing layers.
+- **Compiled layers** (`r25_compiled.py`): each decoder layer is traced once and reused, weights and state are inputs. CPU time 12.0 -> 8.5 ms per step, step 1.14x / 1.10x / 1.05x in three launches.
+- **Proof of no loss:** logits of 16 single-token steps are bit-identical to stock for compiled layers, early dispatch, the raised MB limit, and all three together.
+- **Not bit-identical:** the fused expert kernels of #2053 / #2054. With them and compiled layers 1.20x / 1.18x, but logits differ by 2-3% on the stand-in (rounding, passed through 40 layers; its random lm_head makes the top token unstable, 14-16 of 16 equal). Needs a check against fp32 before it may be called lossless.
+- **Early dispatch** (the idea of mlx-lm#2167, my own simple version): 1.02x-1.05x alone, nothing clear on top of compiled layers. That PR reports 1.17-1.18x on Qwen3.8-Flash-Next on an M5 Ultra; the PR itself was not run here.
+- **Neuron skipping adds nothing clear on Qwen4** (experts are ~2.5 of 8.2 ms of reading), and it changes outputs.
+- **Next:** hyper-connections. Removing them saves about 3.5 ms per step (one launch, rough) while their weights need 0.8 ms to read.
+- **Not measured:** the full Qwen4, real text, other models with compiled layers.
+
+## 2026-12-22 — full Qwen3-30B-A3B: every token of one chat 1.20-1.24x faster (approximate), 1.08-1.10x with the exact kernels only
+
+Closes the speed part of backlog #26. The whole model, not the stand-in. MLX 0.33.0, M4 Pro on mains, VM stopped, peak 24.1 GB, swap unchanged at 5.7 GB. Two launches, 5 interleaved rounds of 128 tokens each, greedy; the prompt is not timed. `scripts/r24_full.py`, `runs/r24/full_{1,2}.json`.
+
+ms per token, launch 1 / 2:
+
+| arm | context 29 | vs stock | context 4022 | vs stock |
+|---|---|---|---|---|
+| stock | 10.47 / 10.83 | 1.00x | 13.38 / 13.40 | 1.00x |
+| exact: #2053 + #2054 router + raised MB limit | 9.51 / 9.60 | 1.10x / 1.13x | 12.34 / 12.38 | 1.08x / 1.08x |
+| exact + lm_head shortcut | 9.15 / 9.27 | 1.14x / 1.17x | 11.94 / 11.98 | 1.12x / 1.12x |
+| exact + skipping 60 / 40 | 8.80 / 9.01 | 1.19x / 1.20x | 11.56 / 11.59 | 1.16x / 1.16x |
+| all | 8.44 / 8.49 | **1.24x / 1.28x** | 11.17 / 11.22 | **1.20x / 1.19x** |
+
+Stock was slower in launch 2 at the short context (10.59-10.90 against 10.45-10.54), so quote 1.24x, not 1.28x.
+
+- **Thresholds** come from other documents than the prompts; on the answer 62% of `up` and 43% of `down` were read (target 60 / 40).
+- **Ours:** the skipping kernels and the lm_head shortcut: 1.13x on top of the upstream parts at the short context, 1.10x at 4k. #2053 and #2054 are upstream's and unmerged.
+- **Answers:** 12 of 12 short questions with one right number for stock, exact and all. That is a weak test: stock already gets everything right. Free answers to 3 prompts are readable, and their NLL under the stock model is 0.233 / 0.033 / 0.190 against stock's own 0.184 / 0.028 / 0.202 (English / code / Polish). They leave the stock text after 11 to 172 tokens; the exact arm also leaves it, after 11 to 252, from rounding alone.
+- **Long context costs 2.9 ms per token** that no expert kernel touches (10.5 -> 13.4 ms at 4k). The next target for whole conversations.
+- **Memory:** two copies of `down` (+5.4 GB), because the prompt still uses the stock layout.
+- **Not measured:** harder task sets, thinking mode, other models, other chips.
+
+## 2026-12-22 — single chat: guessing tokens from the context makes the batch kernels of #2044 work for one user
+
+Qwen3-30B-A3B-4bit, MLX 0.33.0, M4 Pro on mains, no swap growth. Files: `scripts/r23_*.py`, `runs/r23/`.
+
+**Idea.** One chat normally computes one token per step, so #2044 (T > 1) never runs. If the last few tokens already occur in the context, the tokens that followed them are a free guess. The model checks T tokens in one step and keeps the correct prefix. Guessing this way (prompt lookup) is known; ours are the kernels that make the check cheap on an MoE, and choosing the guess length from the measured step cost.
+
+ms per step that checks T tokens, 2.4 GB stand-in (first 4 real layers x 12), launch 1 / 2; plain decoding is 11.64 / 11.74 ms per token:
+
+| T | gather_qmm (today) | #2044 | gain |
+|---|---|---|---|
+| 2 | 20.75 / 20.85 | 19.71 / 19.83 | 1.05x |
+| 4 | 34.10 / 34.01 | 28.54 / 28.49 | 1.19x |
+| 8 | 41.64 / 41.52 | 34.82 / 35.27 | 1.20x / 1.18x |
+| 16 | 73.78 / 73.83 | 55.44 / 55.02 | 1.33x / 1.34x |
+| 32 | 130.60 / 129.91 | 82.92 / 82.68 | 1.58x / 1.57x |
+
+Wall clock for one chat, 600 answer tokens, real git commits of mlx-lm (old file in the prompt, new file as the answer), ms per token, launch 1 / 2:
+
+| text | plain | guess, gather_qmm | guess, #2044 | #2044 vs plain | #2044 vs gather_qmm |
+|---|---|---|---|---|---|
+| edit: mlx_lm/convert.py | 12.33 / 12.28 | 4.66 / 4.68 | 3.15 / 3.15 | 3.91 / 3.89x | 1.48 / 1.48x |
+| edit: tests/test_generate.py | 12.92 / 12.87 | 5.92 / 5.91 | 3.92 / 3.89 | 3.30 / 3.31x | 1.51 / 1.52x |
+| prose: README.md | 11.90 / 11.88 | 13.53 / 13.51 | 13.54 / 13.53 | 0.88 / 0.88x | 1.00 / 1.00x |
+
+- **Simulation over 6 files and 3 texts** with these step costs: edits 3.29x (2.26x with gather_qmm), from 2.62x to 4.02x per file; ordinary text 0.86x. The wall clock is up to 12% slower than the simulation.
+- **It loses about 12-15% on ordinary text,** because a step that waits for the token cannot prepare the next one while the GPU works (13.7 vs 11.7 ms). Keeping such steps asynchronous should bring this to ~1.00x; that is simulated, not built.
+- **Limits.** The text is forced: a real model may not copy the file, and an agent that writes only a diff copies much less. Stand-in, not the full model. The stand-in sees more different experts per step (38 at T = 8, the full model about 28). "Exact" means the model checks every token; rounding differs between step sizes, so greedy output can still diverge, as with any speculative decoding in mlx-lm.
+- **#2044 has room left:** adding up the experts inside the `down` kernel saves 7-11% of an expert layer on the Qwen3 shape and 11-19% on the Qwen4 shape (`overhead_2.json`, one launch, random weights). Other GEMV layouts (rows per simdgroup, values per lane) show no clear win over the current ones.
+- **Correction to earlier micro-benchmarks:** `mx.depends` alone does not order the kernels of two calls on the GPU, so `r21_micro`, `r21_oproj_micro`, `prefetch_micro_1`, `alu_micro_1`, `tile_cost_1`, `tile_gemv_1` and `overhead_1` measured partly overlapping work. The end-to-end numbers do not use it. Prefetching was measured again with real ordering: 32.0 us cold, 25.9 warm, same verdict.
+- **Found on the way:** `mx.quantized_matmul` with a 2-D x and a 3-D w silently returns only batch 0 (`scripts/r23_mlx_qmm_broadcast_bug.py`).
+
+## 2026-12-22 — single chat: a second threshold cuts the error of neuron skipping by a third or more; everything stacked is 1.26x on the stand-in
+
+Follow-up to the entry below; MLX 0.33.0, M4 Pro on mains, VM stopped, no swap growth. Files: `scripts/r22_*.py`, `runs/r22/`. Thesis text: `docs/thesis/rozdzial6b_jedna_rozmowa.md`.
+
+- **Second threshold.** After `up` is read, the real contribution `score * |silu(gate) * up|` is known, so `down` skips on that instead of on the gate alone. No extra work. Reading 60% of `up` and 40% of `down` saves the same bytes (21% of a layer) as 50 / 50, with less damage on held-out text (set 1 / set 2): KL 0.039 / 0.051 -> **0.023 / 0.035**, same top token 91.9 / 88.8% -> **94.4 / 90.8%**, NLL +0.003 / -0.011 against stock.
+- **Kernel check** against the formula in stock MLX ops, 3 real layers: 0.3-0.4% relative error at 60 / 40, the same as with no skipping.
+
+ms per token, one chat, 2.5 GB stand-in, launch 1 / 2:
+
+| arm | ms | vs stock | output |
+|---|---|---|---|
+| stock | 10.52 / 10.51 | 1.00x | exact |
+| #2053 | 10.06 / 10.06 | 1.05x / 1.04x | exact |
+| #2053 + #2054 router + raised MB limit | 9.49 / 9.52 | 1.11x / 1.11x | exact |
+| skipping 60 / 40 | 9.36 / 9.37 | 1.12x / 1.12x | approximate |
+| + router | 8.76 / 8.78 | 1.20x / 1.20x | approximate |
+| + router + limit | 8.66 / 8.69 | 1.21x / 1.21x | approximate |
+| + router + limit + lm_head shortcut | 8.32 / 8.33 | **1.26x / 1.26x** | approximate |
+
+- **Whose parts:** the router and the fused exact kernels are upstream's (#2053, #2054, unreviewed), the limit is mlx#4521; ours are the skipping kernels and the lm_head shortcut on Metal.
+- **Killed: reading weights ahead into the system cache.** Exact and always right for attention weights, but `o_proj` from warm cache takes 18.7 us against 23.8 us cold (`runs/r22/prefetch_micro_1.json`, one launch): compute time is close to read time. Bound ~2-5% of a token (estimate).
+- **Killed: adding back the mean output lost per expert.** KL 0.039 -> 0.035 but NLL 1.849 -> 1.857.
+- **Not measured:** the full model, free-running answers, tasks, other models. The lm_head shortcut lost its gain on the full model once before (at the default limit).
+
+## 2026-12-22 — single chat: skipping weakly gated neurons inside the experts, 1.13x per token on a stand-in (approximate)
+
+Qwen3-30B-A3B-4bit, MLX 0.33.0, M4 Pro **on battery**, a VM running, no swap growth. Files: `scripts/r21_*.py`, `runs/r21/`.
+
+**Idea.** An expert computes `down(silu(gate x) * up x)`. Once the gate row is read, a neuron with a small `score * |silu(gate x)|` is known to add little, so its `up` row and `down` column are not read. All 8 experts and the router stay. The rule is one fixed threshold per layer.
+
+**Kernels.** (1) gate and up in one dispatch, the up row is read only above the threshold; (2) `down` stored by neuron instead of by output (same 4-bit codes, a lossless transpose), because in the stock layout a skipped neuron saves nothing. With threshold 0 the output equals mlx-lm#2053 (max relative error 9e-8).
+
+ms per token through `generate_step`, one chat, 2.4 GB stand-in (first 4 real layers x 12), median of 6 interleaved rounds, launch 1 / 2:
+
+| arm | ms | vs stock | vs #2053 |
+|---|---|---|---|
+| stock | 10.56 / 10.45 | 1.00x | - |
+| #2053 (exact) | 10.18 / 10.08 | 1.04x / 1.04x | 1.00x |
+| 70% of neurons kept | 9.81 / 9.71 | 1.08x / 1.08x | 1.04x / 1.04x |
+| 50% kept | 9.33 / 9.23 | **1.13x / 1.13x** | 1.09x / 1.09x |
+| 35% kept | 8.94 / 8.86 | 1.18x / 1.18x | 1.14x / 1.14x |
+| 100% kept (launch 1 only) | 10.66 | 0.99x | 0.96x |
+
+Quality, thresholds calibrated on 3 texts and tested on 6 others (two sets of 1533 tokens, teacher-forced, all 48 layers, set 1 / 2):
+
+| kept | same top token | KL | NLL change |
+|---|---|---|---|
+| 70% | 96.0 / 94.1% | 0.011 / 0.016 | -0.003 / -0.019 |
+| 50% | 91.8 / 88.8% | 0.039 / 0.051 | +0.001 / +0.000 |
+| 35% | - / 83.8% | - / 0.112 | - / +0.033 |
+
+- **Scale of the agreement numbers:** noise of half a bf16 step on the expert input already changes 2.5% of the top tokens (KL 0.0045, on the calibration texts).
+- **Better than cutting experts** (2026-12-22 entry below, same texts, per-token top-k rule): KL 0.057 / 0.050 (with / without weight norms) at 31% of the expert bytes, against 0.068 for dropping 2 experts (25%) and 0.044 for 2-bit weak experts (22%).
+- **Tried and dropped:** weight norms in the importance (no better); skipping weak *inputs* of gate / up (KL ~0.06 for half the bytes saved); skipping `o_proj` inputs (23.5 -> 21.2 us per call at best after tuning, slower inside the first e2e version, and costs quality).
+- **Prior art:** CATS (arXiv 2404.08763) and TEAL (2408.14690) for dense models; the same idea inside MoE experts is arXiv 2605.08575 (vLLM, AMD / NVIDIA; up to 1.2x end to end; it does not test Qwen3-30B-A3B). Not our idea. Ours: Metal kernels on 4-bit weights, one token at a time, the lossless transpose, M4 Pro numbers. No Apple measurement found in a short search.
+- **Costs:** prompts and batches still use the stock layout of `down`, so the prototype keeps two copies: about +5.4 GB on the full model (estimate). A transposed kernel for several tokens would remove that.
+- **Not measured:** the full model, free-running text, task accuracy (code, maths), other models, mains power, the combination with #2054. The speed stand-in's text is meaningless, so speed and quality come from separate runs.
+
+## 2026-12-22 — why a cheaper lm_head gives nothing on the full model: the GPU waits between tokens (known MLX limit)
+
+Qwen3-30B-A3B-4bit, MLX 0.33.0, M4 Pro on mains, greedy. Clean full-model runs (VM stopped, 0 swap-outs, 4 interleaved rounds). Files: `runs/r19/head_e2e_clean_*`, `head_rep48_*`, `cmdbuf_rep48_*`, `combo_rep48_*`, `runs/r20/`.
+
+- **The shortcut alone: no gain.** Drop-in vs stock, launch 1: 1.002 / 0.998 / 0.998 / 0.998x (English, code, Polish, 4k context); launch 2: 0.992 / 0.971 / 1.015x (English, code, 4k). The swap explanation of the entry below was wrong. Killed as a stand-alone change on this model.
+- **Even no lm_head at all** (stock answer replayed) gives only 1.024 / 0.991 / 1.023x, while on a 16-layer cut it saves the full 0.77 ms.
+- **Cause.** MLX commits a Metal command buffer once its distinct inputs exceed 50 MB and lets about 10 be in flight. One expert tensor of this model is ~100 MB, so buffers close after nearly every expert op, and the main thread blocks in `mx.async_eval` (9.3 ms per token, of which 3.7 ms is CPU work). The look-ahead is then too short to cover the 1.3-1.5 ms that Python needs to build the next token's graph. A cheaper last layer shortens it further, so the saving turns into idle GPU time.
+- **Reproduced in 2 GB:** the first 4 real layers repeated 12 times behave like the full model (10.7 ms per token). With `MLX_MAX_MB_PER_BUFFER=100000`, removing lm_head saves 0.70 ms again (0.45 ms at the default in the same series).
+- **Both together on this 2 GB stand-in,** ms per token, launch 1 / 2:
+
+| arm | default limits | 50 ops / no MB limit |
+|---|---|---|
+| stock | 10.56 / 10.69 | 10.46 / 10.42 (1.01x / 1.03x) |
+| lm_head shortcut, drop-in | 10.32 / 10.62 | 10.10 / 10.04 (**1.05x / 1.06x**) |
+
+- **Not ours:** the limit is reported in mlx#4521 (5-8% on an M3 Ultra, 12-14% on Qwen3.6-35B-A3B on an M5 Max). MLX kept the default because of prefill memory and added `mx.config` (mlx#4647) to change it at run time. mlx-lm main does not use it yet (searched 2026-12-22). What we add: M4 Pro numbers and the interaction with a cheaper lm_head.
+- **#2044 is not an artefact of this limit.** Same stand-in, batched decode, base vs PR head, launch 1 / 2: B=8 1.18x / 1.21x at the default and 1.19x / 1.19x without the MB limit; B=32 1.60x / 1.61x and 1.65x / 1.61x.
+- **Not measured:** the full model with raised limits; other models.
+
+## 2026-12-22 — lm_head shortcut inside generate_step: 0.40 ms per token on layer cuts, NOT confirmed on the full model
+
+Qwen3-30B-A3B-4bit, MLX 0.33.0, M4 Pro on mains, greedy, 512 directions, threshold 256. Files: `scripts/r19_head_cut.py`, `scripts/r19_head_e2e.py`, `runs/r19/`.
+
+First 4 / 16 real layers through mlx-lm's own `generate_step`, ms per token (median of 8 / 8 / 6 interleaved rounds):
+
+| arm | 4 layers, launch 1 | 4 layers, launch 2 | 16 layers, 1 launch |
+|---|---|---|---|
+| stock | 1.597 | 1.586 | 4.144 |
+| drop-in (full-size logits) | 1.195 (-0.40) | 1.195 (-0.39) | 3.738 (-0.41) |
+| direct (listed rows only) | 1.147 (-0.45) | 1.144 (-0.44) | 3.712 (-0.43) |
+| no head at all (bound) | 0.858 (-0.74) | 0.858 (-0.73) | 3.372 (-0.77) |
+
+Full model, **one launch**, 2 rounds of 192 tokens, tok/s:
+
+| prompt | stock | drop-in | direct |
+|---|---|---|---|
+| English, 28 tokens | 94.5 / 94.6 | 94.6 / 93.6 (0.995x) | 94.9 / 91.4 (0.985x) |
+| code, 29 | 93.6 / 93.3 | 95.0 / 95.0 (1.016x) | 94.1 / 94.8 (1.011x) |
+| Polish, 29 | 94.8 / 94.9 | 94.4 / 93.4 (0.990x) | 95.6 / 95.2 (1.006x) |
+| long, 4021 | 74.5 / 73.8 | 76.5 / 76.8 (1.033x) | 76.0 / 76.0 (1.025x) |
+
+- **Expected from the cuts:** 0.41 ms of a 10.6 ms token, 1.04x short and 1.03x long. The long prompt agrees; the three short ones do not (0.99-1.02x).
+- **Suspected at the time, wrong (entry above):** the full run was disturbed. Swap grew from 5.5 to 12 GB around it, and a VM and a browser were running. During the 16-layer run there were no swap-outs. Not repeated, to keep the machine off the memory ceiling.
+- **Text:** 3 of 4 answers identical over 192 tokens; the code one differs from token 146 (stock preferred its token by 0.375 in log-probability), i.e. one miss in about 720 free-running tokens.
+- **Status:** superseded by the clean runs in the entry above.
+
+## 2026-12-22 — lm_head without reading the whole vocabulary: 2.2x on the head, 4313 of 4315 greedy tokens identical
+
+`lm_head` reads the full vocabulary matrix (175 MB on Qwen3-30B-A3B-4bit) for every generated token, in every model and at every context length. Shortcut: a 4-bit low-rank copy (152k x 512) scores all rows, a Metal kernel lists the ~400-550 best ones, and the stock 4-bit rows give their exact logits. Real head, real hidden states, MLX 0.33.0, M4 Pro on mains, 2 launches. Files: `scripts/r18_*.py`, `runs/r18/`.
+
+| arm | ms per token, launch 1 / 2 | speedup | same greedy token as stock |
+|---|---|---|---|
+| stock | 0.769 / 0.743 | 1.00x | - |
+| 512 directions, threshold 256 | 0.357 / 0.343 | 2.15x / 2.17x | 4313 / 4315 |
+| 256 directions, threshold 512 | 0.264 / 0.257 | 2.92x / 2.89x | 4298 / 4315 |
+
+- **Agreement** is teacher-forced on 5 documents (English, licence text, 2 Python files, Polish) that were not used for calibration (3 other documents, 1024 tokens each). The two misses at 512 directions are real misses of the screen (logit gaps 1.1 and 1.4), not ties. Logits of the listed rows equal the stock ones on the 4 rows checked.
+- **The calibration is what makes it work.** Plain SVD of the head (SVD-softmax, 2017) keeps the right token among 1024 rows only 56-76% of the time at 512 directions; weighting by the hidden-state covariance gives 98.6-100%.
+- **Estimate, not measured:** 0.40 ms of an 11.0 ms token, ~1.04x end to end on Qwen3. gemma-4 has a head of ~415 MB (14% of its token), so ~1.08x there.
+- **Cost:** ~44 MB more memory and a calibration of a few seconds per model.
+- **Not covered here** (end-to-end and free-running: entry above): sampling with temperature (needs the probability mass of the tail), other models, batches.
+- **Prior art:** the idea is known (SVD-softmax 2017; FlashHead arXiv 2603.14591, NVIDIA and CPU; a vector index arXiv 2608.27460, CPU). In a short search we found no Apple GPU or MoE measurement.
+
+## 2026-12-22 — reading fewer expert bytes for weak experts: small gain, visible quality cost
+
+`scripts/r18_expert_quality.py`, Qwen3-30B-A3B-4bit, 1533 tokens (3 texts), one run. Router weights are flat: the 8 chosen experts carry 23% down to 7% of the weight, and only 0.4 experts per token fall below 0.06.
+
+| change | expert bytes saved | NLL (stock 1.859) | same top token |
+|---|---|---|---|
+| drop the weakest 1 / 2 / 3 | 12.5 / 25 / 37.5% | 1.871 / 1.913 / 1.984 | 94 / 90 / 85% |
+| weakest 2 / 4 / 6 read as 2-bit | 11 / 22 / 33% | 1.871 / 1.891 / 1.954 | 95 / 92 / 87% |
+
+- Reading weak experts in 2 bits is better than dropping them at a similar saving (KL 0.044 vs 0.068), but both change 8-10% of the tokens for ~22-25% of the expert bytes. No speed was measured. Kept as a thesis trade-off curve, not as an optimisation.
+- **Method:** the forward pass runs one layer at a time from a lazily opened checkpoint: 7-8 s and 0.72 GB peak for the whole 17 GB model (1.5 GB with 10 variants). Quality questions no longer need a full model load.
+
+## 2026-12-21 — killed by arithmetic: lossless entropy coding of the 4-bit weights
+
+Question: single-stream decode is bandwidth-bound, so can a lossless code cut the bytes read per token? Zeroth-order entropy of the stored 4-bit codes, real Qwen3-30B-A3B-4bit, CPU only (no model load): 26 tensors (expert gate / up / down, attention q / o in layers 0, 12, 24, 36, 47, and `lm_head`), first 16 experts or 8192 rows of each. File: `runs/r17/code_entropy_qwen3.json`.
+
+- **Measured:** 3.47–3.74 bits per weight, mean 3.70 (a Gaussian in a 64-wide min/max group predicts ~3.8).
+- **Consequence:** an ideal code saves 0.30 of 4.5 stored bits (codes + scale + bias), 6.7% of the bytes. Bytes are ~54% of a token, so the bound is ~3.6% e2e before any decode cost. Not pursued.
+
 ## 2026-12-21 — single chat with a long context: #2044 changes nothing (as intended)
 
 `PROMPT=4096 scripts/r15_ab.sh .venv-mlx033 mlx033p4096 1 2`: Qwen3-30B-A3B-4bit, MLX 0.33.0, one request, 4096-token prompt, 256 generated tokens, base `bf0446b` vs PR head `4ce8718`, 2 interleaved launches, mains power. Logs: `runs/r15/mlx033p4096_b1_*.log`.
@@ -404,7 +650,7 @@ These gains are smaller than the 1.5–1.6× on the older models. The cause is s
 **Ruled out (measured, not worth doing):**
 - **8-bit and 6-bit kernels.** At T=1, stock already reads at 229–245 GB/s in 8-bit and 210–243 GB/s in 6-bit, the same level as our 4-bit kernel (239–255). The weights differ per call, so the SLC cache does not help (`scripts/r9_bits_probe.py`). The best case is a few percent.
 - **Prefill MoE:** MoE is 55% of a Qwen3 4k-token prefill. But the layer already runs at 4.0 TFLOP/s against a 4.8 TFLOP/s dense-qmm ceiling for the same work, so the best case is ~1.10× prefill. Routing skew changes nothing (real vs random states: 1859 vs 1862 ms).
-- **Further single-stream gains on Qwen3:** we are at ~83% of the bytes/bandwidth ceiling (105 of ~126 tok/s). The rest is non-MoE (attention, lm_head, dispatch).
+- **Further single-stream gains on Qwen3:** we are at ~75% of the bytes/bandwidth ceiling (105 of ~140 tok/s; corrected 2026-12-22, one token reads 1.71 GB, not 1.9). The rest is non-MoE (attention, lm_head, dispatch).
 
 ## Earlier (rounds 1–8, summary)
 - **Concurrent serving:** real `mlx_lm.server` with 32 clients is 1.32–1.38× faster on Qwen3-30B-A3B, gpt-oss-20b and DeepSeek-V2-Lite. On Qwen3 it is 1.48× faster than llama.cpp at 32 clients (0.99× at 8 clients, 1.05× at 1 client).

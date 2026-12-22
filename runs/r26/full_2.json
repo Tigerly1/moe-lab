@@ -1,0 +1,37 @@
+{
+ "mlx": "0.33.0",
+ "context": 64,
+ "steps": 96,
+ "same bits, all": {
+  "tokens": true,
+  "log-probabilities": true,
+  "caches": true
+ },
+ "one-token prompt, all": true,
+ "same bits, all +gate32": {
+  "tokens": true,
+  "log-probabilities": true,
+  "caches": true
+ },
+ "one-token prompt, all +gate32": true,
+ "ms": {
+  "stock": [
+   16.14650044296133,
+   16.04090175885511,
+   16.180476757060543,
+   16.176574557137332
+  ],
+  "all": [
+   11.788460095167943,
+   11.726024558179473,
+   11.799902189522982,
+   11.80755833752061
+  ],
+  "all +gate32": [
+   11.402437715840184,
+   11.390600441709946,
+   11.420203505181952,
+   11.419417106203342
+  ]
+ }
+}

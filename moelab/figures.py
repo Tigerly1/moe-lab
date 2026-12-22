@@ -211,8 +211,64 @@ def load_policy():
     save(fig, "load_policy")
 
 
+def neuron_skip_quality():
+    """Quality cost against bytes saved: one threshold (round 21) and two (round 22), two held-out text sets."""
+    def pts(name):
+        for r in R(name)["results"][1:]:
+            if r.get("kept_o", 1.0) < 1 or "mean" in r["variant"]:
+                continue
+            up, dn = (r["kept_n"],) * 2 if "kept_n" in r else (r["up_read"], r["down_read"])
+            yield "d" in r["variant"], 100 * ((1 - up) + (1 - dn) * 8 / 9) * 7.08 / 31.86, r["kl"]
+
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.2), sharey=True)
+    for ax, title, files in ((axs[0], "teksty testowe, zestaw 1", ["r21/threshold_quality_1.json", "r22/quality_1.json", "r22/quality_2.json"]),
+                             (axs[1], "teksty testowe, zestaw 2", ["r21/threshold_quality_2.json", "r22/quality_3_set2.json"])):
+        p = [q for f in files for q in pts(f)]
+        for two, lab, col, mark in ((False, "jeden próg (bramka)", MUTED, "o"), (True, "dwa progi (bramka, potem h)", ACC, "s")):
+            ax.plot(*zip(*[(x, y) for t, x, y in p if t == two]), ls="", marker=mark, ms=6, color=col, label=lab)
+        ax.axhline(0.0045, color=WARM, lw=1, ls="--", label="szum zaokrągleń bf16")
+        ax.set_title(title, fontsize=10, color=INK); ax.set_xlabel("mniej bajtów wag na warstwę (%)"); ax.set_ylim(0, 0.13); ax.set_xlim(8, 32)
+    axs[0].set_ylabel("KL względem pełnego modelu"); axs[0].legend(fontsize=8, loc="upper left")
+    save(fig, "neuron_skip_quality")
+
+
+def single_chat_stack():
+    """ms per token of the stacked single-chat changes on the 2.5 GB stand-in, two launches."""
+    a, b = R("r22/e2e_1.json")["arms"], R("r22/e2e_2.json")["arms"]
+    rows = [("stock", "mlx-lm main", MUTED), ("2053", "#2053", INK), ("exact stack", "#2053 + router + limit bufora", INK),
+            ("n.6 d.4", "pomijanie neuronów 60/40", ACC), ("n.6 d.4 +router", "  + router", ACC),
+            ("n.6 d.4 +router +limit", "  + limit bufora", ACC), ("n.6 d.4 +router +limit +head", "  + skrót lm_head", ACC)]
+    ms = [(a[k]["ms"] + b[k]["ms"]) / 2 for k, _, _ in rows]
+    fig, ax = plt.subplots(figsize=(6.6, 3.1))
+    ax.barh(range(len(rows)), ms, color=[c for _, _, c in rows], height=0.62)
+    for i, v in enumerate(ms):
+        ax.text(v + 0.1, i, f"{v:.2f} ms  ({ms[0] / v:.2f}×)".replace(".", ","), va="center", fontsize=8.5, color=INK)
+    ax.set_yticks(range(len(rows)), [r[1] for r in rows]); ax.invert_yaxis(); ax.grid(axis="y", visible=False)
+    ax.set_axisbelow(True); ax.set_xlim(0, 14.5); ax.set_xlabel("czas na token (ms), jedna rozmowa")
+    ax.set_title("szary: baza, czarny: wynik dokładny, niebieski: przybliżony", fontsize=9, color=INK)
+    save(fig, "single_chat_stack")
+
+
+def qwen4_exact_ladder():
+    """ms per token on the Qwen4 stand-in, every step bit-identical to mlx-lm, two launches."""
+    a, b = [{k: float(np.median(v)) for k, v in R(f"r26/ladder_{n}.json")["ms"].items()} for n in (1, 2)]
+    rows = [("stock", "mlx-lm main"), ("compiled", "+ warstwy śledzone raz"), ("hyper", "+ hyper-connections"),
+            ("fused", "+ blok MoE"), ("all", "+ atencja liniowa"), ("all +gate32", "+ router w fp32 raz")]
+    ms = [(a[k] + b[k]) / 2 for k, _ in rows]
+    fig, ax = plt.subplots(figsize=(6.6, 2.9))
+    ax.barh(range(len(rows)), ms, color=[MUTED] + [ACC] * 5, height=0.62)
+    for i, (k, _) in enumerate(rows):
+        ax.plot([a[k], b[k]], [i, i], color=INK, lw=1.4)
+        ax.text(max(a[k], b[k]) + 0.15, i, f"{ms[i]:.1f} ms  ({ms[0] / ms[i]:.2f}×)".replace(".", ","), va="center", fontsize=8.5, color=INK)
+    ax.axvline(8.2, color=WARM, lw=1, ls="--")
+    ax.text(8.1, -0.72, "samo czytanie wag (szacunek)", fontsize=8, color=WARM, ha="right")
+    ax.set_yticks(range(len(rows)), [r[1] for r in rows]); ax.invert_yaxis(); ax.grid(axis="y", visible=False)
+    ax.set_axisbelow(True); ax.set_xlim(0, 19.5); ax.set_xlabel("czas na token (ms), jedna rozmowa, zastępnik Qwen4-35B-A3B")
+    save(fig, "qwen4_exact_ladder")
+
+
 if __name__ == "__main__":
     for f in (speedup_vs_T, unique_experts, per_layer, sustained, verify_bench, ablation, mxfp4, roofline_measured,
-              batch_scaling, server_and_llamacpp, load_policy):
+              batch_scaling, server_and_llamacpp, load_policy, neuron_skip_quality, single_chat_stack, qwen4_exact_ladder):
         f()
     unique_experts("routing_gptoss_stats.json", "unique_experts_gptoss")
