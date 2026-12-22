@@ -16,7 +16,10 @@ A layer needs only the output of the layer before it. So the check keeps one rea
 - **It can fail:** with a broken expert sum all 3 tested layers differ, from layer 0 on.
 - **It is the real model:** the mean probability of the real next word piece is 0.33 at context 4000 (chance: 0.000004).
 - **The n-gram tables (12 GB) stay on disk.** Both arms read the same rows, so the row numbers of the lookup kernel are checked apart, at the real table sizes: 0 of 32,128 differ, 3 broken versions caught.
-- **Not shown:** speed. 1.50x and 1.56x are from the stand-in; the last full-model time is 1.43x with the kernels of round 26.
+- **Speed, preliminary, not a headline yet:** all 40 real layers in one run, context 46, n-gram tables cut to 10,007 rows each (20.1 GB instead of 32.6): 16.21 -> 10.63 ms, 1.53x, same bits (`full_46_1.json`, 6 rounds). Kernels of round 26 in the same run: 11.30 ms, 1.44x.
+  - Chrome opened during the measurement and the last two rounds are slower; the first four agree within 0.6%. An earlier launch was too noisy to use (stock 16.2 to 18.9 ms, `full_46_noisy.json`).
+  - The cut tables are not neutral: with full tables stock took 16.65 ms and round 26 11.63 ms, both 0.3 to 0.4 ms more. So 1.53x is for this setup, not for the full 33 GB model.
+  - Missing: a second quiet launch and context 4033. The confirmed full-model time stays 1.43x (round 26).
 
 ## 2026-12-22 — full Qwen3.6: 1.23x with the attention state written every 4th token, bit-identical
 
