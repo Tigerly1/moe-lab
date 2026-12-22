@@ -20,6 +20,13 @@ Every linear-attention layer reads and writes a 2.1 MB state for each token. Now
 - **The price:** between writes the cache is behind. `flush()` must run before other code reads, saves or trims it.
 - **Prior art not searched.** The rank-one update itself is the published rule of gated delta networks.
 
+**The same on Qwen4 (stand-in, two launches, full model pending).** Tokens, log-probabilities and caches equal stock.
+
+| context | stock | round 33 | + late state | gain |
+|---|---|---|---|---|
+| 46 | 15.61 / 15.60 | 10.77 / 10.73 | 10.43 / 10.44 | **1.50x / 1.50x** |
+| 4033 | 17.61 / 17.55 | 11.54 / 11.53 | 11.27 / 11.20 | **1.56x / 1.57x** |
+
 ## 2026-12-22 — full Qwen3.6: 1.20x with the shared expert running during the router, bit-identical
 
 The two router launches read almost nothing, so the memory waits. The shared expert does not depend on the router: its gate and up rows now run beside the router matmul, its down rows beside the top-8 choice. Same arithmetic, another launch. Same machine and model as the entry below; two launches. `scripts/r33_*.py`, `runs/r33/`.

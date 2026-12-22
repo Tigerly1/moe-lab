@@ -61,7 +61,9 @@ Przy 4033 tokenach zwykła atencja Qwen4 wybiera do 512 bloków z pamięci podr�
 | 46 | 15,65 / 15,58 | 11,20 / 11,16 | 10,96 / 10,86 (**1,43× / 1,44×**) |
 | 4033 | 18,14 / 17,50 | 12,74 / 12,57 | 11,59 / 11,60 (**1,55× / 1,51×**) |
 
-Bity są równe dla pamięci od 5 do 12 000 tokenów. Pomiar na pełnym modelu jest jeszcze do zrobienia.
+Bity są równe dla pamięci od 5 do 12 000 tokenów.
+
+Z nakładaniem i rzadszym zapisem stanu (opis niżej, przy Qwen3.6) zastępnik osiąga 10,43 / 10,44 ms przy 46 tokenach (**1,50×**) i 11,27 / 11,20 ms przy 4033 (**1,56× / 1,57×**). Pomiar tych trzech dodatków na pełnym modelu jest jeszcze do zrobienia.
 
 ## Dowód braku straty
 

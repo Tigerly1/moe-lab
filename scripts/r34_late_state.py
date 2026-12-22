@@ -41,8 +41,15 @@ _give = _delta + """
 """
 _in = ["p", "state_in", "A_log", "dt_bias", "norm_w", "eps_qk", "eps_y", "inv_q", "inv_k"]
 _late = lambda n: [f"{a}{j}" for j in range(n) for a in "kdg"]
-STAY = [k._kernel(f"r34_stay_{n}", _in + _late(n), ["y", "k_out", "d_out", "g_out"], k.STEP_SRC.replace(_load, _replay(n)).replace(_store, "").replace(_delta, _give), gd._HEADER) for n in range(EVERY)]
-WRITE = [k._kernel(f"r34_write_{n}", _in + _late(n), ["y", "state_out"], k.STEP_SRC.replace(_load, _replay(n)), gd._HEADER) for n in range(EVERY)]
+
+
+def kernels(src, tag=""):
+    """For 0 to EVERY - 1 missing updates: the step that gives out its update, and the step that writes the state."""
+    return ([k._kernel(f"r34{tag}_stay_{n}", _in + _late(n), ["y", "k_out", "d_out", "g_out"], src.replace(_load, _replay(n)).replace(_store, "").replace(_delta, _give), gd._HEADER) for n in range(EVERY)],
+            [k._kernel(f"r34{tag}_write_{n}", _in + _late(n), ["y", "state_out"], src.replace(_load, _replay(n)), gd._HEADER) for n in range(EVERY)])
+
+
+STAY, WRITE = kernels(k.STEP_SRC)
 FLUSH = [k._kernel(f"r34_flush_{n}", ["state_in"] + _late(n), ["state_out"], """
     uint hv = threadgroup_position_in_grid.y, hk = hv / (HV / HK);
     uint lane = thread_index_in_simdgroup, lr = lane & 3, dv = simdgroup_index_in_threadgroup * 8 + lane / 4;
@@ -51,14 +58,16 @@ FLUSH = [k._kernel(f"r34_flush_{n}", ["state_in"] + _late(n), ["state_out"], """
 """ + _replay(n) + _store, gd._HEADER) for n in range(EVERY)]
 
 
-def delta(net, x, conv, state, late, write):
-    hk, hv, t, inv, n = net.num_k_heads, net.num_v_heads, x.dtype, 128**-0.5, len(late) // 3
+def delta(net, x, conv, state, late, write, stay=None, wrt=None):
+    hk = net.in_proj_qkv.weight.shape[0] // 128
+    hv = net.in_proj_a.weight.shape[0]
+    hk, t, inv, n = (hk - hv) // 2, x.dtype, 128**-0.5, len(late) // 3
     kd, vd = hk * 128, hv * 128
     c, rows = 2 * kd + vd, 2 * kd + 2 * vd + 2 * hv
     ws = [a for l in (net.in_proj_qkv, net.in_proj_z, net.in_proj_b, net.in_proj_a) for a in (l.weight, l.scales, l.biases)]
     p, conv = gd._in_kernel(inputs=[x, conv, net.conv1d.weight, *ws], template=[("T", t), ("D", x.shape[-1]), ("C", c), ("V", vd), ("HV", hv)],
                             grid=(rows // 8 * 64, 1, 1), threadgroup=(64, 1, 1), output_shapes=[(rows,), (1, 3, c)], output_dtypes=[t, t])
-    y, *new = (WRITE if write else STAY)[n](
+    y, *new = ((wrt or WRITE) if write else (stay or STAY))[n](
         inputs=[p, state, net.A_log, net.dt_bias, net.norm.weight, scalar(1e-6 * inv**2), scalar(net.norm.eps), scalar(inv**2, t), scalar(inv, t), *late],
         template=[("T", t), ("HK", hk), ("HV", hv)], grid=(512, hv, 1), threadgroup=(512, 1, 1),
         output_shapes=[(1, 1, vd)] + ([(1, hv, 128, 128)] if write else [(kd,), (vd,), (hv,)]), output_dtypes=[t] + ([mx.float32] if write else [t, mx.float32, mx.float32]))
