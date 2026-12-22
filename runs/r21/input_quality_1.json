@@ -1,0 +1,66 @@
+{
+ "tokens": 1533,
+ "results": [
+  {
+   "variant": {},
+   "layer_bytes_saved": 0.0,
+   "nll": 1.8613,
+   "agree": 1.0,
+   "kl": 0.0
+  },
+  {
+   "variant": {
+    "noise": 0.002
+   },
+   "layer_bytes_saved": 0.0,
+   "nll": 1.8573,
+   "agree": 0.9746,
+   "kl": 0.0045
+  },
+  {
+   "variant": {
+    "gate": 0.5
+   },
+   "layer_bytes_saved": 0.099,
+   "nll": 1.9126,
+   "agree": 0.9093,
+   "kl": 0.0622
+  },
+  {
+   "variant": {
+    "up": 0.5
+   },
+   "layer_bytes_saved": 0.099,
+   "nll": 1.9204,
+   "agree": 0.9093,
+   "kl": 0.0575
+  },
+  {
+   "variant": {
+    "n": 0.5
+   },
+   "layer_bytes_saved": 0.198,
+   "nll": 1.8724,
+   "agree": 0.9041,
+   "kl": 0.0501
+  },
+  {
+   "variant": {
+    "qkv": 0.5
+   },
+   "layer_bytes_saved": 0.082,
+   "nll": 1.8696,
+   "agree": 0.9263,
+   "kl": 0.0394
+  },
+  {
+   "variant": {
+    "o": 0.5
+   },
+   "layer_bytes_saved": 0.066,
+   "nll": 1.8655,
+   "agree": 0.9446,
+   "kl": 0.0167
+  }
+ ]
+}

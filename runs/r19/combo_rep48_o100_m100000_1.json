@@ -1,0 +1,38 @@
+{
+ "mlx": "0.33.0",
+ "layers": 4,
+ "repeat": 12,
+ "env": {
+  "MLX_MAX_OPS_PER_BUFFER": "100",
+  "MLX_MAX_MB_PER_BUFFER": "100000"
+ },
+ "arms": {
+  "stock": {
+   "ms": 10.3894,
+   "min": 10.3266,
+   "max": 10.4509,
+   "saved_ms": 0.0,
+   "build_ms": 1.562,
+   "submit_ms": 8.737,
+   "submit_cpu_ms": 3.637
+  },
+  "dropin": {
+   "ms": 9.9517,
+   "min": 9.9483,
+   "max": 9.9841,
+   "saved_ms": 0.4377,
+   "build_ms": 1.555,
+   "submit_ms": 8.379,
+   "submit_cpu_ms": 3.61
+  },
+  "direct": {
+   "ms": 9.991,
+   "min": 9.9633,
+   "max": 10.0581,
+   "saved_ms": 0.3985,
+   "build_ms": 1.6,
+   "submit_ms": 8.363,
+   "submit_cpu_ms": 3.799
+  }
+ }
+}

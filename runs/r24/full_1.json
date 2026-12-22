@@ -1,0 +1,175 @@
+{
+ "mlx": "0.33.0",
+ "tokens": 128,
+ "speed": {
+  "short": {
+   "context": 29,
+   "stock": {
+    "ms": 10.468,
+    "min": 10.454,
+    "max": 10.542,
+    "vs_stock": 1.0
+   },
+   "exact": {
+    "ms": 9.507,
+    "min": 9.485,
+    "max": 9.659,
+    "vs_stock": 1.101
+   },
+   "exact+head": {
+    "ms": 9.146,
+    "min": 9.138,
+    "max": 9.174,
+    "vs_stock": 1.145
+   },
+   "skip": {
+    "ms": 8.8,
+    "min": 8.791,
+    "max": 8.834,
+    "vs_stock": 1.19
+   },
+   "skip+head": {
+    "ms": 8.442,
+    "min": 8.426,
+    "max": 8.66,
+    "vs_stock": 1.24
+   }
+  },
+  "long": {
+   "context": 4022,
+   "stock": {
+    "ms": 13.384,
+    "min": 13.356,
+    "max": 13.584,
+    "vs_stock": 1.0
+   },
+   "exact": {
+    "ms": 12.34,
+    "min": 12.335,
+    "max": 12.541,
+    "vs_stock": 1.085
+   },
+   "exact+head": {
+    "ms": 11.944,
+    "min": 11.889,
+    "max": 12.294,
+    "vs_stock": 1.121
+   },
+   "skip": {
+    "ms": 11.561,
+    "min": 11.554,
+    "max": 12.037,
+    "vs_stock": 1.158
+   },
+   "skip+head": {
+    "ms": 11.175,
+    "min": 11.161,
+    "max": 11.652,
+    "vs_stock": 1.198
+   }
+  }
+ },
+ "read_up_down": [
+  0.623,
+  0.425
+ ],
+ "text": {
+  "english": {
+   "stock": {
+    "nll_under_stock": 0.1837,
+    "same_as_stock_until": 242,
+    "n": 242,
+    "text": "That's a great question! Let's imagine you're walking through a forest in autumn, and you see all the leaves turning red, orange, and yellow. It's like nature's very colorful party!\n\nHere's the simple version:\n\nIn the spring and summer, leaves are green because they have a special color called **chlorophyll**. This helps the tree make food from sunlight. But when the days get shorter and the weather gets cooler in autumn, the tree starts to get ready for winter.\n\nThe tree stops making new chlorophyll, and the green color starts to fade. Then, you can see other colors that were hiding in the leaves all along! For example:\n\n- **Yellow** comes from a color called **carotenoid**, which is always there but gets covered by green in summer.\n- **Red and orange** come from other colors called **anthocyanins**, which the tree makes in the fall.\n\nSo, it's like the leaves are showing off their secret colors when the green fades away. It's nature's way of saying, \"Winter is coming, and I'm going to rest for a while.\"\n\nThat's why leaves change color in autumn! 🍂"
+   },
+   "exact": {
+    "nll_under_stock": 0.193,
+    "same_as_stock_until": 11,
+    "n": 211,
+    "text": "That's a great question! Let's imagine you're a leaf on a tree. During the summer, the leaf is full of a special green color called **chlorophyll**. This helps the tree make food from sunlight, like a tiny green power plant.\n\nBut when autumn comes, the days get shorter and the weather gets cooler. The tree starts to get ready for winter. It doesn't need the leaves anymore to make food, so it slowly stops sending water and nutrients to the leaves.\n\nAs the chlorophyll breaks down and disappears, other colors that were hiding in the leaf start to show up. These colors include **yellows, oranges, and reds**. It's like the leaf is showing off its secret colors!\n\nSo, the reason leaves change color in autumn is because the green color (chlorophyll) fades away, and the other colors that were always there become visible. It's like nature's way of saying, \"Look at the pretty colors before we go to sleep for the winter!\" 🍂🍁"
+   },
+   "exact+head": {
+    "nll_under_stock": 0.193,
+    "same_as_stock_until": 11,
+    "n": 211,
+    "text": "That's a great question! Let's imagine you're a leaf on a tree. During the summer, the leaf is full of a special green color called **chlorophyll**. This helps the tree make food from sunlight, like a tiny green power plant.\n\nBut when autumn comes, the days get shorter and the weather gets cooler. The tree starts to get ready for winter. It doesn't need the leaves anymore to make food, so it slowly stops sending water and nutrients to the leaves.\n\nAs the chlorophyll breaks down and disappears, other colors that were hiding in the leaf start to show up. These colors include **yellows, oranges, and reds**. It's like the leaf is showing off its secret colors!\n\nSo, the reason leaves change color in autumn is because the green color (chlorophyll) fades away, and the other colors that were always there become visible. It's like nature's way of saying, \"Look at the pretty colors before we go to sleep for the winter!\" 🍂🍁"
+   },
+   "skip": {
+    "nll_under_stock": 0.2163,
+    "same_as_stock_until": 11,
+    "n": 260,
+    "text": "That's a great question! Let's imagine you're on a walk with your mom or dad, and you see a tree with red, orange, and yellow leaves. You might wonder, \"Why are the leaves changing colors like that?\" Here's a simple way to explain it:\n\nIn the summer, leaves are mostly green because they have a special color called **chlorophyll**. This color helps the tree make food from sunlight, water, and air. It's like the tree's \"power plant\" that keeps it healthy and growing.\n\nBut when autumn comes, the days get shorter and the weather gets cooler. The tree knows it's time to get ready for winter. So it starts to **stop making chlorophyll**. As the green color fades away, other colors that were hiding in the leaves start to show up.\n\n- **Yellow and orange** colors come from other pigments that the tree has all along, but they were covered up by the green chlorophyll.\n- **Red and purple** colors come from special sugars that the tree makes in the fall. These colors are like a \"warning\" to bugs that the tree is getting ready to rest for the winter.\n\nSo, the leaves change color because the tree is getting ready to sleep for the winter. It"
+   },
+   "skip+head": {
+    "nll_under_stock": 0.2332,
+    "same_as_stock_until": 11,
+    "n": 225,
+    "text": "That's a great question! Let's imagine you're a leaf on a tree. During most of the year, leaves are green because they have a special color called **chlorophyll**. This color helps the leaf \"make\" food for the tree using sunlight, water, and air.\n\nBut when autumn comes, the days get shorter and the weather gets cooler. The tree starts to get ready for winter, and it doesn't need the leaves as much anymore. So, it slowly stops sending water and nutrients to the leaves.\n\nAs the chlorophyll breaks down and disappears, other colors that were hiding in the leaf start to show up. These colors include **yellow**, **orange**, and **red** — like the colors of a rainbow! These colors are there all along, but the green chlorophyll was just covering them up.\n\nSo, in simple terms:  \n**Leaves change color in autumn because the tree stops feeding them, and the green color fades away, letting other pretty colors show through.** 🍂✨\n\nIsn't it amazing how nature can turn into such a beautiful show?"
+   }
+  },
+  "code": {
+   "stock": {
+    "nll_under_stock": 0.0277,
+    "same_as_stock_until": 260,
+    "n": 260,
+    "text": "Here's a Python function that merges overlapping intervals, along with a docstring and three test cases using Python's `unittest` framework:\n\n```python\ndef merge_intervals(intervals):\n    \"\"\"\n    Merge overlapping intervals.\n\n    Parameters:\n    intervals (list of lists): A list of intervals, where each interval is a list [start, end].\n\n    Returns:\n    list of lists: A list of merged intervals with no overlaps.\n\n    Example:\n    >>> merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])\n    [[1, 6], [8, 10], [15, 18]]\n    \"\"\"\n    if not intervals:\n        return []\n\n    # Sort intervals based on the start time\n    intervals.sort(key=lambda x: x[0])\n\n    merged = [intervals[0]]\n\n    for current in intervals[1:]:\n        last = merged[-1]\n        if current[0] <= last[1]:\n            # Overlapping intervals, merge them\n            merged[-1] = [last[0], max(last[1], current[1])]\n        else:\n            merged.append(current)\n\n    return merged\n\n\n# Test cases using Python's unittest framework\nimport unittest"
+   },
+   "exact": {
+    "nll_under_stock": 0.0266,
+    "same_as_stock_until": 252,
+    "n": 260,
+    "text": "Here's a Python function that merges overlapping intervals, along with a docstring and three test cases using Python's `unittest` framework:\n\n```python\ndef merge_intervals(intervals):\n    \"\"\"\n    Merge overlapping intervals.\n\n    Parameters:\n    intervals (list of lists): A list of intervals, where each interval is a list [start, end].\n\n    Returns:\n    list of lists: A list of merged intervals with no overlaps.\n\n    Example:\n    >>> merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])\n    [[1, 6], [8, 10], [15, 18]]\n    \"\"\"\n    if not intervals:\n        return []\n\n    # Sort intervals based on the start time\n    intervals.sort(key=lambda x: x[0])\n\n    merged = [intervals[0]]\n\n    for current in intervals[1:]:\n        last = merged[-1]\n        if current[0] <= last[1]:\n            # Overlapping intervals, merge them\n            merged[-1] = [last[0], max(last[1], current[1])]\n        else:\n            merged.append(current)\n\n    return merged\n\n\n# Test cases\nimport unittest\n\nclass TestMergeInt"
+   },
+   "exact+head": {
+    "nll_under_stock": 0.0266,
+    "same_as_stock_until": 252,
+    "n": 260,
+    "text": "Here's a Python function that merges overlapping intervals, along with a docstring and three test cases using Python's `unittest` framework:\n\n```python\ndef merge_intervals(intervals):\n    \"\"\"\n    Merge overlapping intervals.\n\n    Parameters:\n    intervals (list of lists): A list of intervals, where each interval is a list [start, end].\n\n    Returns:\n    list of lists: A list of merged intervals with no overlaps.\n\n    Example:\n    >>> merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])\n    [[1, 6], [8, 10], [15, 18]]\n    \"\"\"\n    if not intervals:\n        return []\n\n    # Sort intervals based on the start time\n    intervals.sort(key=lambda x: x[0])\n\n    merged = [intervals[0]]\n\n    for current in intervals[1:]:\n        last = merged[-1]\n        if current[0] <= last[1]:\n            # Overlapping intervals, merge them\n            merged[-1] = [last[0], max(last[1], current[1])]\n        else:\n            merged.append(current)\n\n    return merged\n\n\n# Test cases\nimport unittest\n\nclass TestMergeInt"
+   },
+   "skip": {
+    "nll_under_stock": 0.0339,
+    "same_as_stock_until": 68,
+    "n": 260,
+    "text": "Here's a Python function that merges overlapping intervals, along with a docstring and three test cases using Python's `unittest` framework:\n\n```python\ndef merge_intervals(intervals):\n    \"\"\"\n    Merge overlapping intervals.\n\n    Parameters:\n    intervals (list of lists): A list of intervals, where each interval is a list [start, end].\n    The intervals are assumed to be unsorted.\n\n    Returns:\n    list of lists: A list of merged intervals with no overlaps.\n\n    Example:\n    >>> merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])\n    [[1, 6], [8, 10], [15, 18]]\n    \"\"\"\n    if not intervals:\n        return []\n\n    # Sort intervals based on the start time\n    intervals.sort(key=lambda x: x[0])\n\n    merged = [intervals[0]]\n\n    for current in intervals[1:]:\n        last = merged[-1]\n        if current[0] <= last[1]:\n            # Overlapping intervals, merge them\n            merged[-1] = [last[0], max(last[1], current[1])]\n        else:\n            merged.append(current)\n\n    return merged\n\n\n#"
+   },
+   "skip+head": {
+    "nll_under_stock": 0.0328,
+    "same_as_stock_until": 172,
+    "n": 260,
+    "text": "Here's a Python function that merges overlapping intervals, along with a docstring and three test cases using Python's `unittest` framework:\n\n```python\ndef merge_intervals(intervals):\n    \"\"\"\n    Merge overlapping intervals.\n\n    Parameters:\n    intervals (list of lists): A list of intervals, where each interval is a list [start, end].\n\n    Returns:\n    list of lists: A list of merged intervals with no overlaps.\n\n    Example:\n    >>> merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]])\n    [[1, 6], [8, 10], [15, 18]]\n    \"\"\"\n    if not intervals:\n        return []\n\n    # Sort intervals based on the start time\n    intervals.sort(key=lambda x: x[0])\n    merged = [intervals[0]]\n\n    for current in intervals[1:]:\n        last = merged[-1]\n        if current[0] <= last[1]:\n            # Overlapping intervals, merge them\n            merged[-1] = [last[0], max(last[1], current[1])]\n        else:\n            merged.append(current)\n\n    return merged\n\n\n# Test cases using unittest\nimport unittest\n\nclass Test"
+   }
+  },
+  "polish": {
+   "stock": {
+    "nll_under_stock": 0.2021,
+    "same_as_stock_until": 260,
+    "n": 260,
+    "text": "Przygotowanie do pierwszego maratonu wymaga systematycznej pracy fizycznej i mentalnej. Oto krótki plan treningowy na trzy miesiące:\n\n### **Miesiąc 1 – Budowanie podstawy**\n- **Częstotliwość:** 3–4 razy w tygodniu  \n- **Dystans:** 5–10 km  \n- **Cel:** Rozwój wytrzymałości i zwiększenie tolerancji na ból  \n- **Treningi:** Bieg na zmianę (np. 5 min biegu, 2 min chodu), biegi w tempie spokojnym  \n- **Wymuszenie:** 1 bieg dłuższy (np. 10–12 km)\n\n### **Miesiąc 2 – Rozwój wytrzymałości i intensywności**\n- **Częstotliwość:** 4 razy w tygodniu  \n- **Dystans:** 10–15 km  \n- **Cel:** Zwiększenie dystansu i wprowadzenie tempa  \n- **Treningi:** Biegi w tempie bieg"
+   },
+   "exact": {
+    "nll_under_stock": 0.1826,
+    "same_as_stock_until": 76,
+    "n": 260,
+    "text": "Przygotowanie do pierwszego maratonu wymaga systematycznej pracy fizycznej i mentalnej. Oto krótki plan treningowy na trzy miesiące:\n\n### **Miesiąc 1 – Budowanie podstawy**\n- **Częstotliwość:** 3–4 razy w tygodniu  \n- **Treningi:** Bieg na dystansie 5–10 km, zaczynając od 5 km i stopniowo zwiększając.  \n- **Celem:** Zbudowanie wytrzymałości i przyzwyczajenie organizmu do biegu.  \n- **Dni wolne:** 1–2 dni w tygodniu (np. jogi, rozciąganie).\n\n### **Miesiąc 2 – Rozwój wytrzymałości i intensywności**\n- **Częstotliwość:** 4 razy w tygodniu  \n- **Treningi:**  \n  - 1 bieg dłuższy (10–15 km)  \n  - 1 trening intensywny (np. interwały 400 m, 800 m)  \n"
+   },
+   "exact+head": {
+    "nll_under_stock": 0.1826,
+    "same_as_stock_until": 76,
+    "n": 260,
+    "text": "Przygotowanie do pierwszego maratonu wymaga systematycznej pracy fizycznej i mentalnej. Oto krótki plan treningowy na trzy miesiące:\n\n### **Miesiąc 1 – Budowanie podstawy**\n- **Częstotliwość:** 3–4 razy w tygodniu  \n- **Treningi:** Bieg na dystansie 5–10 km, zaczynając od 5 km i stopniowo zwiększając.  \n- **Celem:** Zbudowanie wytrzymałości i przyzwyczajenie organizmu do biegu.  \n- **Dni wolne:** 1–2 dni w tygodniu (np. jogi, rozciąganie).\n\n### **Miesiąc 2 – Rozwój wytrzymałości i intensywności**\n- **Częstotliwość:** 4 razy w tygodniu  \n- **Treningi:**  \n  - 1 bieg dłuższy (10–15 km)  \n  - 1 trening intensywny (np. interwały 400 m, 800 m)  \n"
+   },
+   "skip": {
+    "nll_under_stock": 0.245,
+    "same_as_stock_until": 33,
+    "n": 260,
+    "text": "Przygotowanie do pierwszego maratonu wymaga systematycznej pracy fizycznej i mentalnej. Oto krótki plan treningowy na 3 miesiące:\n\n### **Miesiąc 1 – Budowanie podstawy**\n- **Częstotliwość:** 3–4 treningi tygodniowo\n- **Długość:** 5–10 km (w zależności od poziomu początkowego)\n- **Zakres:** Fokus na budowę wytrzymałości i zwiększenie dystansu\n- **Treningi:** Bieg na stanie, bieg w tempie spokojnym, 1 trening z wydłużeniem (np. 10–12 km)\n\n### **Miesiąc 2 – Rozwój wytrzymałości i tempa**\n- **Częstotliwość:** 4–5 treningów tygodniowo\n- **Długość:** 10–15 km (w tym 1 trening z wydłużeniem do 18–20 km)\n- **Zakres:** Dodanie treningów w tempie b"
+   },
+   "skip+head": {
+    "nll_under_stock": 0.1896,
+    "same_as_stock_until": 51,
+    "n": 260,
+    "text": "Przygotowanie do pierwszego maratonu wymaga systematycznej pracy fizycznej i mentalnej. Oto krótki plan treningowy na trzy miesiące:\n\n### **Miesiąc 1 – Budowanie podstaw**\n- **Częstotliwość:** 3–4 razy w tygodniu\n- **Treningi:** Bieg w tempie spokojnym (5–6 km), zaczynając od 3–4 km i stopniowo zwiększając dystans.\n- **Celem:** Zbudowanie podstawowej wytrzymałości i przyzwyczajenie organizmu do biegu.\n- **Dodatkowo:** Ćwiczenia na siłę (np. 2 razy w tygodniu) – np. planka, przysiady, wyciskanie.\n\n### **Miesiąc 2 – Rozwój wytrzymałości i tempa**\n- **Częstotliwość:** 4–5 razy w tygodniu\n- **Treningi:** \n  - 1 bieg dłuższy (np. 10–12 km)\n  - 1 bieg"
+   }
+  }
+ },
+ "peak_gb": 24.14
+}

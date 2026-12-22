@@ -1,0 +1,88 @@
+{
+ "mlx": "0.33.0",
+ "tokens": 192,
+ "peak_gb": 18.38,
+ "results": [
+  {
+   "prompt": "english",
+   "context": 28,
+   "eos_at": null,
+   "dropin_first_diff": null,
+   "stock": [
+    93.18,
+    92.25,
+    91.03,
+    89.99
+   ],
+   "dropin": [
+    93.17,
+    92.96,
+    89.84,
+    90.72
+   ],
+   "dropin_speedup": 1.0022,
+   "swapouts": 0
+  },
+  {
+   "prompt": "code",
+   "context": 29,
+   "eos_at": null,
+   "dropin_first_diff": 146,
+   "dropin_gap": 0.375,
+   "stock": [
+    90.7,
+    91.11,
+    90.76,
+    90.25
+   ],
+   "dropin": [
+    90.01,
+    90.66,
+    90.47,
+    91.15
+   ],
+   "dropin_speedup": 0.9981,
+   "swapouts": 0
+  },
+  {
+   "prompt": "polish",
+   "context": 29,
+   "eos_at": null,
+   "dropin_first_diff": null,
+   "stock": [
+    90.97,
+    89.99,
+    90.72,
+    91.05
+   ],
+   "dropin": [
+    89.6,
+    90.68,
+    90.64,
+    90.76
+   ],
+   "dropin_speedup": 0.9979,
+   "swapouts": 0
+  },
+  {
+   "prompt": "long",
+   "context": 4021,
+   "eos_at": null,
+   "dropin_first_diff": null,
+   "stock": [
+    74.19,
+    74.23,
+    74.11,
+    73.82
+   ],
+   "dropin": [
+    73.07,
+    74.3,
+    73.76,
+    74.36
+   ],
+   "dropin_speedup": 0.9984,
+   "swapouts": 0
+  }
+ ]
+}

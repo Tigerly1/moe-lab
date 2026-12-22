@@ -1,0 +1,75 @@
+{
+ "tokens": 1533,
+ "results": [
+  {
+   "variant": "stock 0",
+   "expert_bytes_saved": 0.0,
+   "nll": 1.8585,
+   "agree": 1.0,
+   "kl": 0.0
+  },
+  {
+   "variant": "drop 1",
+   "expert_bytes_saved": 0.125,
+   "nll": 1.8712,
+   "agree": 0.9387,
+   "kl": 0.0237
+  },
+  {
+   "variant": "drop 2",
+   "expert_bytes_saved": 0.25,
+   "nll": 1.9127,
+   "agree": 0.9022,
+   "kl": 0.0678
+  },
+  {
+   "variant": "drop 3",
+   "expert_bytes_saved": 0.375,
+   "nll": 1.9844,
+   "agree": 0.8454,
+   "kl": 0.1719
+  },
+  {
+   "variant": "2bit 2",
+   "expert_bytes_saved": 0.111,
+   "nll": 1.8713,
+   "agree": 0.9452,
+   "kl": 0.0175
+  },
+  {
+   "variant": "2bit 4",
+   "expert_bytes_saved": 0.222,
+   "nll": 1.8908,
+   "agree": 0.9204,
+   "kl": 0.0438
+  },
+  {
+   "variant": "2bit 6",
+   "expert_bytes_saved": 0.333,
+   "nll": 1.9535,
+   "agree": 0.8695,
+   "kl": 0.1182
+  },
+  {
+   "variant": "2bit 8",
+   "expert_bytes_saved": 0.444,
+   "nll": 2.2642,
+   "agree": 0.7397,
+   "kl": 0.5073
+  },
+  {
+   "variant": "3bit 4",
+   "expert_bytes_saved": 0.111,
+   "nll": 1.8612,
+   "agree": 0.9569,
+   "kl": 0.0126
+  },
+  {
+   "variant": "3bit 8",
+   "expert_bytes_saved": 0.222,
+   "nll": 1.9418,
+   "agree": 0.8728,
+   "kl": 0.0977
+  }
+ ]
+}

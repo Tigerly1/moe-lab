@@ -1,0 +1,153 @@
+{
+ "mlx": "0.33.0",
+ "tokens": 192,
+ "peak_gb": 18.38,
+ "results": [
+  {
+   "prompt": "english",
+   "context": 28,
+   "eos_at": null,
+   "dropin_first_diff": null,
+   "direct_first_diff": null,
+   "nohead_first_diff": null,
+   "stock": [
+    87.96,
+    90.21,
+    90.05,
+    90.24
+   ],
+   "dropin": [
+    89.61,
+    90.03,
+    89.21,
+    85.79
+   ],
+   "direct": [
+    89.95,
+    89.77,
+    90.47,
+    87.47
+   ],
+   "nohead": [
+    92.19,
+    91.67,
+    92.51,
+    92.44
+   ],
+   "dropin_speedup": 0.992,
+   "direct_speedup": 0.997,
+   "nohead_speedup": 1.0243,
+   "ms": {
+    "stock": 11.095,
+    "dropin": 11.184,
+    "direct": 11.129,
+    "nohead": 10.832
+   },
+   "host_ms": {
+    "stock": 11.051,
+    "dropin": 11.147,
+    "direct": 11.088,
+    "nohead": 10.785
+   },
+   "swapouts": 0
+  },
+  {
+   "prompt": "code",
+   "context": 29,
+   "eos_at": null,
+   "dropin_first_diff": 146,
+   "dropin_gap": 0.375,
+   "direct_first_diff": 146,
+   "direct_gap": 0.375,
+   "nohead_first_diff": null,
+   "stock": [
+    90.57,
+    94.52,
+    94.47,
+    93.76
+   ],
+   "dropin": [
+    90.86,
+    91.92,
+    95.27,
+    89.46
+   ],
+   "direct": [
+    90.24,
+    91.9,
+    95.14,
+    90.05
+   ],
+   "nohead": [
+    94.04,
+    95.19,
+    90.13,
+    92.41
+   ],
+   "dropin_speedup": 0.971,
+   "direct_speedup": 0.9676,
+   "nohead_speedup": 0.9905,
+   "ms": {
+    "stock": 10.625,
+    "dropin": 10.942,
+    "direct": 10.981,
+    "nohead": 10.727
+   },
+   "host_ms": {
+    "stock": 10.605,
+    "dropin": 10.913,
+    "direct": 10.945,
+    "nohead": 10.687
+   },
+   "swapouts": 0
+  },
+  {
+   "prompt": "long",
+   "context": 4021,
+   "eos_at": null,
+   "dropin_first_diff": null,
+   "direct_first_diff": null,
+   "nohead_first_diff": null,
+   "stock": [
+    69.05,
+    73.95,
+    73.27,
+    74.54
+   ],
+   "dropin": [
+    58.8,
+    74.72,
+    74.64,
+    76.01
+   ],
+   "direct": [
+    72.32,
+    74.5,
+    75.49,
+    77.17
+   ],
+   "nohead": [
+    73.82,
+    74.21,
+    76.34,
+    76.69
+   ],
+   "dropin_speedup": 1.0145,
+   "direct_speedup": 1.0188,
+   "nohead_speedup": 1.0226,
+   "ms": {
+    "stock": 13.585,
+    "dropin": 13.391,
+    "direct": 13.334,
+    "nohead": 13.284
+   },
+   "host_ms": {
+    "stock": 13.543,
+    "dropin": 13.356,
+    "direct": 13.296,
+    "nohead": 13.247
+   },
+   "swapouts": 0
+  }
+ ]
+}

@@ -1,0 +1,407 @@
+[
+ {
+  "kind": "edit",
+  "text": "mlx_lm/generate.py",
+  "answer_tokens": 6000,
+  "stock up to 7": {
+   "ms_per_token": 6.34,
+   "speedup": 1.84,
+   "tokens_per_step": 5.26
+  },
+  "stock up to 31": {
+   "ms_per_token": 4.96,
+   "speedup": 2.36,
+   "tokens_per_step": 13.73
+  },
+  "kernels up to 7": {
+   "ms_per_token": 5.45,
+   "speedup": 2.15,
+   "tokens_per_step": 5.69
+  },
+  "kernels up to 31": {
+   "ms_per_token": 3.26,
+   "speedup": 3.58,
+   "tokens_per_step": 17.91
+  },
+  "stock async up to 7": {
+   "ms_per_token": 6.16,
+   "speedup": 1.9,
+   "tokens_per_step": 4.59
+  },
+  "stock async up to 31": {
+   "ms_per_token": 4.93,
+   "speedup": 2.37,
+   "tokens_per_step": 11.81
+  },
+  "kernels async up to 7": {
+   "ms_per_token": 5.36,
+   "speedup": 2.18,
+   "tokens_per_step": 5.11
+  },
+  "kernels async up to 31": {
+   "ms_per_token": 3.23,
+   "speedup": 3.62,
+   "tokens_per_step": 16.9
+  }
+ },
+ {
+  "kind": "edit",
+  "text": "mlx_lm/server.py",
+  "answer_tokens": 6000,
+  "stock up to 7": {
+   "ms_per_token": 5.82,
+   "speedup": 2.01,
+   "tokens_per_step": 6.19
+  },
+  "stock up to 31": {
+   "ms_per_token": 4.43,
+   "speedup": 2.64,
+   "tokens_per_step": 20.07
+  },
+  "kernels up to 7": {
+   "ms_per_token": 4.98,
+   "speedup": 2.35,
+   "tokens_per_step": 6.37
+  },
+  "kernels up to 31": {
+   "ms_per_token": 2.9,
+   "speedup": 4.02,
+   "tokens_per_step": 21.35
+  },
+  "stock async up to 7": {
+   "ms_per_token": 5.71,
+   "speedup": 2.05,
+   "tokens_per_step": 5.79
+  },
+  "stock async up to 31": {
+   "ms_per_token": 4.41,
+   "speedup": 2.65,
+   "tokens_per_step": 17.75
+  },
+  "kernels async up to 7": {
+   "ms_per_token": 4.92,
+   "speedup": 2.37,
+   "tokens_per_step": 5.87
+  },
+  "kernels async up to 31": {
+   "ms_per_token": 2.89,
+   "speedup": 4.05,
+   "tokens_per_step": 19.05
+  }
+ },
+ {
+  "kind": "edit",
+  "text": "mlx_lm/utils.py",
+  "answer_tokens": 6000,
+  "stock up to 7": {
+   "ms_per_token": 6.52,
+   "speedup": 1.79,
+   "tokens_per_step": 4.87
+  },
+  "stock up to 31": {
+   "ms_per_token": 5.39,
+   "speedup": 2.17,
+   "tokens_per_step": 9.3
+  },
+  "kernels up to 7": {
+   "ms_per_token": 5.65,
+   "speedup": 2.07,
+   "tokens_per_step": 5.08
+  },
+  "kernels up to 31": {
+   "ms_per_token": 3.87,
+   "speedup": 3.02,
+   "tokens_per_step": 10.12
+  },
+  "stock async up to 7": {
+   "ms_per_token": 6.38,
+   "speedup": 1.83,
+   "tokens_per_step": 4.41
+  },
+  "stock async up to 31": {
+   "ms_per_token": 5.33,
+   "speedup": 2.19,
+   "tokens_per_step": 8.21
+  },
+  "kernels async up to 7": {
+   "ms_per_token": 5.55,
+   "speedup": 2.11,
+   "tokens_per_step": 4.77
+  },
+  "kernels async up to 31": {
+   "ms_per_token": 3.77,
+   "speedup": 3.1,
+   "tokens_per_step": 9.45
+  }
+ },
+ {
+  "kind": "edit",
+  "text": "mlx_lm/convert.py",
+  "answer_tokens": 1976,
+  "stock up to 7": {
+   "ms_per_token": 6.08,
+   "speedup": 1.92,
+   "tokens_per_step": 5.61
+  },
+  "stock up to 31": {
+   "ms_per_token": 4.88,
+   "speedup": 2.39,
+   "tokens_per_step": 13.17
+  },
+  "kernels up to 7": {
+   "ms_per_token": 5.21,
+   "speedup": 2.24,
+   "tokens_per_step": 5.92
+  },
+  "kernels up to 31": {
+   "ms_per_token": 3.3,
+   "speedup": 3.54,
+   "tokens_per_step": 15.32
+  },
+  "stock async up to 7": {
+   "ms_per_token": 6.07,
+   "speedup": 1.92,
+   "tokens_per_step": 5.07
+  },
+  "stock async up to 31": {
+   "ms_per_token": 4.82,
+   "speedup": 2.43,
+   "tokens_per_step": 12.43
+  },
+  "kernels async up to 7": {
+   "ms_per_token": 5.18,
+   "speedup": 2.26,
+   "tokens_per_step": 5.71
+  },
+  "kernels async up to 31": {
+   "ms_per_token": 3.27,
+   "speedup": 3.57,
+   "tokens_per_step": 15.08
+  }
+ },
+ {
+  "kind": "edit",
+  "text": "tests/test_generate.py",
+  "answer_tokens": 6000,
+  "stock up to 7": {
+   "ms_per_token": 7.26,
+   "speedup": 1.61,
+   "tokens_per_step": 4.24
+  },
+  "stock up to 31": {
+   "ms_per_token": 6.34,
+   "speedup": 1.84,
+   "tokens_per_step": 6.64
+  },
+  "kernels up to 7": {
+   "ms_per_token": 6.22,
+   "speedup": 1.88,
+   "tokens_per_step": 4.59
+  },
+  "kernels up to 31": {
+   "ms_per_token": 4.47,
+   "speedup": 2.62,
+   "tokens_per_step": 8.44
+  },
+  "stock async up to 7": {
+   "ms_per_token": 7.09,
+   "speedup": 1.65,
+   "tokens_per_step": 3.75
+  },
+  "stock async up to 31": {
+   "ms_per_token": 6.11,
+   "speedup": 1.91,
+   "tokens_per_step": 6.19
+  },
+  "kernels async up to 7": {
+   "ms_per_token": 6.08,
+   "speedup": 1.92,
+   "tokens_per_step": 4.38
+  },
+  "kernels async up to 31": {
+   "ms_per_token": 4.41,
+   "speedup": 2.65,
+   "tokens_per_step": 7.99
+  }
+ },
+ {
+  "kind": "edit",
+  "text": "mlx_lm/tuner/trainer.py",
+  "answer_tokens": 2730,
+  "stock up to 7": {
+   "ms_per_token": 6.05,
+   "speedup": 1.93,
+   "tokens_per_step": 5.61
+  },
+  "stock up to 31": {
+   "ms_per_token": 4.48,
+   "speedup": 2.61,
+   "tokens_per_step": 18.57
+  },
+  "kernels up to 7": {
+   "ms_per_token": 5.2,
+   "speedup": 2.25,
+   "tokens_per_step": 5.95
+  },
+  "kernels up to 31": {
+   "ms_per_token": 3.05,
+   "speedup": 3.84,
+   "tokens_per_step": 19.36
+  },
+  "stock async up to 7": {
+   "ms_per_token": 5.94,
+   "speedup": 1.97,
+   "tokens_per_step": 4.82
+  },
+  "stock async up to 31": {
+   "ms_per_token": 4.49,
+   "speedup": 2.6,
+   "tokens_per_step": 16.35
+  },
+  "kernels async up to 7": {
+   "ms_per_token": 5.2,
+   "speedup": 2.25,
+   "tokens_per_step": 5.45
+  },
+  "kernels async up to 31": {
+   "ms_per_token": 2.95,
+   "speedup": 3.97,
+   "tokens_per_step": 19.78
+  }
+ },
+ {
+  "kind": "prose",
+  "text": "README.md",
+  "answer_tokens": 1081,
+  "stock up to 7": {
+   "ms_per_token": 13.53,
+   "speedup": 0.86,
+   "tokens_per_step": 1.08
+  },
+  "stock up to 31": {
+   "ms_per_token": 13.53,
+   "speedup": 0.86,
+   "tokens_per_step": 1.08
+  },
+  "kernels up to 7": {
+   "ms_per_token": 13.45,
+   "speedup": 0.87,
+   "tokens_per_step": 1.11
+  },
+  "kernels up to 31": {
+   "ms_per_token": 13.45,
+   "speedup": 0.87,
+   "tokens_per_step": 1.11
+  },
+  "stock async up to 7": {
+   "ms_per_token": 11.68,
+   "speedup": 1.0,
+   "tokens_per_step": 1.05
+  },
+  "stock async up to 31": {
+   "ms_per_token": 11.68,
+   "speedup": 1.0,
+   "tokens_per_step": 1.05
+  },
+  "kernels async up to 7": {
+   "ms_per_token": 11.58,
+   "speedup": 1.01,
+   "tokens_per_step": 1.08
+  },
+  "kernels async up to 31": {
+   "ms_per_token": 11.58,
+   "speedup": 1.01,
+   "tokens_per_step": 1.08
+  }
+ },
+ {
+  "kind": "prose",
+  "text": "LORA.md",
+  "answer_tokens": 1708,
+  "stock up to 7": {
+   "ms_per_token": 13.65,
+   "speedup": 0.86,
+   "tokens_per_step": 1.05
+  },
+  "stock up to 31": {
+   "ms_per_token": 13.65,
+   "speedup": 0.86,
+   "tokens_per_step": 1.05
+  },
+  "kernels up to 7": {
+   "ms_per_token": 13.5,
+   "speedup": 0.87,
+   "tokens_per_step": 1.08
+  },
+  "kernels up to 31": {
+   "ms_per_token": 13.5,
+   "speedup": 0.87,
+   "tokens_per_step": 1.08
+  },
+  "stock async up to 7": {
+   "ms_per_token": 11.62,
+   "speedup": 1.01,
+   "tokens_per_step": 1.02
+  },
+  "stock async up to 31": {
+   "ms_per_token": 11.62,
+   "speedup": 1.01,
+   "tokens_per_step": 1.02
+  },
+  "kernels async up to 7": {
+   "ms_per_token": 11.56,
+   "speedup": 1.01,
+   "tokens_per_step": 1.03
+  },
+  "kernels async up to 31": {
+   "ms_per_token": 11.57,
+   "speedup": 1.01,
+   "tokens_per_step": 1.03
+  }
+ },
+ {
+  "kind": "prose",
+  "text": "rozdzial2_podstawy.md",
+  "answer_tokens": 2935,
+  "stock up to 7": {
+   "ms_per_token": 13.83,
+   "speedup": 0.85,
+   "tokens_per_step": 1.01
+  },
+  "stock up to 31": {
+   "ms_per_token": 13.83,
+   "speedup": 0.85,
+   "tokens_per_step": 1.01
+  },
+  "kernels up to 7": {
+   "ms_per_token": 13.74,
+   "speedup": 0.85,
+   "tokens_per_step": 1.02
+  },
+  "kernels up to 31": {
+   "ms_per_token": 13.74,
+   "speedup": 0.85,
+   "tokens_per_step": 1.02
+  },
+  "stock async up to 7": {
+   "ms_per_token": 11.7,
+   "speedup": 1.0,
+   "tokens_per_step": 1.0
+  },
+  "stock async up to 31": {
+   "ms_per_token": 11.7,
+   "speedup": 1.0,
+   "tokens_per_step": 1.0
+  },
+  "kernels async up to 7": {
+   "ms_per_token": 11.69,
+   "speedup": 1.0,
+   "tokens_per_step": 1.0
+  },
+  "kernels async up to 31": {
+   "ms_per_token": 11.69,
+   "speedup": 1.0,
+   "tokens_per_step": 1.0
+  }
+ }
+]

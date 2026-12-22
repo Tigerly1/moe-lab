@@ -1,0 +1,32 @@
+{
+ "model": "mlx-community/Qwen3-30B-A3B-4bit",
+ "what": "zeroth-order entropy of the 4-bit codes, bits per weight (first 16 experts / 8192 rows per tensor)",
+ "H0": {
+  "model.layers.0.mlp.switch_mlp.gate_proj.weight": 3.684,
+  "model.layers.0.mlp.switch_mlp.up_proj.weight": 3.698,
+  "model.layers.0.mlp.switch_mlp.down_proj.weight": 3.697,
+  "model.layers.0.self_attn.q_proj.weight": 3.467,
+  "model.layers.0.self_attn.o_proj.weight": 3.675,
+  "model.layers.12.mlp.switch_mlp.gate_proj.weight": 3.713,
+  "model.layers.12.mlp.switch_mlp.up_proj.weight": 3.713,
+  "model.layers.12.mlp.switch_mlp.down_proj.weight": 3.715,
+  "model.layers.12.self_attn.q_proj.weight": 3.697,
+  "model.layers.12.self_attn.o_proj.weight": 3.718,
+  "model.layers.24.mlp.switch_mlp.gate_proj.weight": 3.704,
+  "model.layers.24.mlp.switch_mlp.up_proj.weight": 3.704,
+  "model.layers.24.mlp.switch_mlp.down_proj.weight": 3.709,
+  "model.layers.24.self_attn.q_proj.weight": 3.692,
+  "model.layers.24.self_attn.o_proj.weight": 3.714,
+  "model.layers.36.mlp.switch_mlp.gate_proj.weight": 3.705,
+  "model.layers.36.mlp.switch_mlp.up_proj.weight": 3.707,
+  "model.layers.36.mlp.switch_mlp.down_proj.weight": 3.71,
+  "model.layers.36.self_attn.q_proj.weight": 3.695,
+  "model.layers.36.self_attn.o_proj.weight": 3.712,
+  "model.layers.47.mlp.switch_mlp.gate_proj.weight": 3.712,
+  "model.layers.47.mlp.switch_mlp.up_proj.weight": 3.713,
+  "model.layers.47.mlp.switch_mlp.down_proj.weight": 3.699,
+  "model.layers.47.self_attn.q_proj.weight": 3.69,
+  "model.layers.47.self_attn.o_proj.weight": 3.694,
+  "lm_head.weight": 3.743
+ }
+}

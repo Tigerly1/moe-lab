@@ -1,0 +1,301 @@
+{
+ "mlx": "0.33.0",
+ "tokens": 128,
+ "speed": {
+  "short": {
+   "context": 29,
+   "stock": {
+    "ms": 10.832,
+    "min": 10.589,
+    "max": 10.901,
+    "vs_stock": 1.0
+   },
+   "exact": {
+    "ms": 9.602,
+    "min": 9.585,
+    "max": 9.935,
+    "vs_stock": 1.128
+   },
+   "exact+head": {
+    "ms": 9.265,
+    "min": 9.224,
+    "max": 9.66,
+    "vs_stock": 1.169
+   },
+   "skip": {
+    "ms": 9.011,
+    "min": 8.855,
+    "max": 9.163,
+    "vs_stock": 1.202
+   },
+   "skip+head": {
+    "ms": 8.487,
+    "min": 8.472,
+    "max": 8.58,
+    "vs_stock": 1.276
+   }
+  },
+  "long": {
+   "context": 4022,
+   "stock": {
+    "ms": 13.396,
+    "min": 13.359,
+    "max": 13.571,
+    "vs_stock": 1.0
+   },
+   "exact": {
+    "ms": 12.379,
+    "min": 12.36,
+    "max": 12.588,
+    "vs_stock": 1.082
+   },
+   "exact+head": {
+    "ms": 11.982,
+    "min": 11.971,
+    "max": 12.17,
+    "vs_stock": 1.118
+   },
+   "skip": {
+    "ms": 11.587,
+    "min": 11.571,
+    "max": 11.687,
+    "vs_stock": 1.156
+   },
+   "skip+head": {
+    "ms": 11.217,
+    "min": 11.192,
+    "max": 11.243,
+    "vs_stock": 1.194
+   }
+  }
+ },
+ "read_up_down": [
+  0.623,
+  0.425
+ ],
+ "tasks": {
+  "stock": [
+   {
+    "right": 47,
+    "got": "47",
+    "ok": true,
+    "text": "Ann buys 4 pens at $3 each: $4 \\times 3 = 12$ dollars.  \nShe buys 5 notebooks at $7 each: $5 \\times 7 = 35$ dollars.  \nTotal cost: $12 + 35 = 47$ dollars.  \n\nAnswer: 47"
+   },
+   {
+    "right": 350,
+    "got": "350",
+    "ok": true,
+    "text": "The train travels 210 km in 3 hours, so its speed is $ \\frac{210}{3} = 70 $ km/h. In 5 hours, it travels $ 70 \\times 5 = 350 $ km.\n\nAnswer: 350"
+   },
+   {
+    "right": 391,
+    "got": "391",
+    "ok": true,
+    "text": "17 * 23 = 391\n\nAnswer: 391"
+   },
+   {
+    "right": 18,
+    "got": "18",
+    "ok": true,
+    "text": "Tom starts with 48 apples. He gives a quarter (48 ÷ 4 = 12) to Eva, leaving him with 36 apples. He then gives half of the rest (36 ÷ 2 = 18) to Jan. He has 18 apples left.\n\nAnswer: 18"
+   },
+   {
+    "right": 820,
+    "got": "820",
+    "ok": true,
+    "text": "The sum of the integers from 1 to $ n $ is given by the formula:  \n$$\n\\frac{n(n+1)}{2}\n$$  \nFor $ n = 40 $:  \n$$\n\\frac{40 \\times 41}{2} = 820\n$$  \n\nAnswer: 820"
+   },
+   {
+    "right": 77,
+    "got": "77",
+    "ok": true,
+    "text": "The perimeter of a rectangle is given by $ P = 2(\\text{length} + \\text{width}) $.  \nGiven $ P = 36 $ and $ \\text{width} = 7 $, we solve for the length:\n\n$$\n36 = 2(\\text{length} + 7) \\\\\n18 = \\text{length} + 7 \\\\\n\\text{length} = 11\n$$\n\nNow, the area is $ \\text{length} \\times \\text{width} = 11 \\times 7 = 77 $.\n\nAnswer: 77"
+   },
+   {
+    "right": 8,
+    "got": "8",
+    "ok": true,
+    "text": "The prime numbers between 10 and 40 are: 11, 13, 17, 19, 23, 29, 31, 37.  \nThere are 8 prime numbers.\n\nAnswer: 8"
+   },
+   {
+    "right": 90,
+    "got": "90",
+    "ok": true,
+    "text": "First, increase 80 by 25%:  \n$ 80 \\times 1.25 = 100 $  \n\nThen, decrease 100 by 10%:  \n$ 100 \\times 0.90 = 90 $  \n\nAnswer: 90"
+   },
+   {
+    "right": 15,
+    "got": "15",
+    "ok": true,
+    "text": "Subtract 3x from both sides: 2x - 12 = 18.  \nAdd 12 to both sides: 2x = 30.  \nDivide by 2: x = 15.  \n\nAnswer: 15"
+   },
+   {
+    "right": 2,
+    "got": "2",
+    "ok": true,
+    "text": "To find the remainder when 1234 is divided by 7, we can perform the division:\n\n1234 ÷ 7 = 176 with a remainder of 2.\n\nAnswer: 2"
+   },
+   {
+    "right": 6,
+    "got": "6",
+    "ok": true,
+    "text": "If three workers take 8 days, the total work is $3 \\times 8 = 24$ worker-days. With 4 workers, the time needed is $24 \\div 4 = 6$ days.\n\nAnswer: 6"
+   },
+   {
+    "right": 84,
+    "got": "84",
+    "ok": true,
+    "text": "The code calculates the sum of squares of numbers from 1 to 7 (exclusive of 8) where the number is odd (i % 2 is True).\n\nOdd numbers in range(1, 8) are 1, 3, 5, 7.  \nTheir squares: 1, 9, 25, 49.  \nSum: 1 + 9 + 25 + 49 = 84.\n\nAnswer: 84"
+   }
+  ],
+  "exact": [
+   {
+    "right": 47,
+    "got": "47",
+    "ok": true,
+    "text": "Ann buys 4 pens at $3 each: $4 \\times 3 = 12$ dollars.  \nShe buys 5 notebooks at $7 each: $5 \\times 7 = 35$ dollars.  \nTotal cost: $12 + 35 = 47$ dollars.  \n\nAnswer: 47"
+   },
+   {
+    "right": 350,
+    "got": "350",
+    "ok": true,
+    "text": "The train travels 210 km in 3 hours, so its speed is $ \\frac{210}{3} = 70 $ km/h. In 5 hours, it travels $ 70 \\times 5 = 350 $ km.\n\nAnswer: 350"
+   },
+   {
+    "right": 391,
+    "got": "391",
+    "ok": true,
+    "text": "17 * 23 = 391  \nAnswer: 391"
+   },
+   {
+    "right": 18,
+    "got": "18",
+    "ok": true,
+    "text": "Tom starts with 48 apples. He gives a quarter (48 ÷ 4 = 12) to Eva, leaving him with 36 apples. He then gives half of the rest (36 ÷ 2 = 18) to Jan. He has 18 apples left.\n\nAnswer: 18"
+   },
+   {
+    "right": 820,
+    "got": "820",
+    "ok": true,
+    "text": "The sum of the integers from 1 to $ n $ is given by the formula:  \n$$\n\\frac{n(n+1)}{2}\n$$\n\nFor $ n = 40 $:  \n$$\n\\frac{40 \\times 41}{2} = 820\n$$\n\nAnswer: 820"
+   },
+   {
+    "right": 77,
+    "got": "77",
+    "ok": true,
+    "text": "The perimeter of a rectangle is given by $ P = 2(\\text{length} + \\text{width}) $.  \nGiven $ P = 36 $ and $ \\text{width} = 7 $, we solve for the length:\n\n$$\n36 = 2(\\text{length} + 7) \\\\\n18 = \\text{length} + 7 \\\\\n\\text{length} = 11\n$$\n\nNow, the area is $ \\text{length} \\times \\text{width} = 11 \\times 7 = 77 $.\n\nAnswer: 77"
+   },
+   {
+    "right": 8,
+    "got": "8",
+    "ok": true,
+    "text": "The prime numbers between 10 and 40 are: 11, 13, 17, 19, 23, 29, 31, 37.  \nThere are 8 prime numbers.\n\nAnswer: 8"
+   },
+   {
+    "right": 90,
+    "got": "90",
+    "ok": true,
+    "text": "First, increase 80 by 25%:  \n$ 80 \\times 1.25 = 100 $  \n\nThen, decrease 100 by 10%:  \n$ 100 \\times 0.90 = 90 $  \n\nAnswer: 90"
+   },
+   {
+    "right": 15,
+    "got": "15",
+    "ok": true,
+    "text": "Subtract 3x from both sides: 2x - 12 = 18.  \nAdd 12 to both sides: 2x = 30.  \nDivide by 2: x = 15.  \n\nAnswer: 15"
+   },
+   {
+    "right": 2,
+    "got": "2",
+    "ok": true,
+    "text": "To find the remainder when 1234 is divided by 7, we can perform the division:\n\n1234 ÷ 7 = 176 with a remainder of 2.\n\nAnswer: 2"
+   },
+   {
+    "right": 6,
+    "got": "6",
+    "ok": true,
+    "text": "If three workers take 8 days, the total work is $3 \\times 8 = 24$ worker-days. With 4 workers, the time needed is $24 \\div 4 = 6$ days.\n\nAnswer: 6"
+   },
+   {
+    "right": 84,
+    "got": "84",
+    "ok": true,
+    "text": "The code calculates the sum of squares of numbers from 1 to 7 (since `range(1, 8)` is 1 to 7) where the number is odd (`i % 2` is True for odd numbers).\n\nOdd numbers in that range: 1, 3, 5, 7.  \nSquares: 1, 9, 25, 49.  \nSum: 1 + 9 + 25 + 49 = 84.\n\nAnswer: 84"
+   }
+  ],
+  "skip+head": [
+   {
+    "right": 47,
+    "got": "47",
+    "ok": true,
+    "text": "Ann buys 4 pens at $3 each: $4 \\times 3 = 12$. She buys 5 notebooks at $7 each: $5 \\times 7 = 35$. Total cost: $12 + 35 = 47$.\n\nAnswer: 47"
+   },
+   {
+    "right": 350,
+    "got": "350",
+    "ok": true,
+    "text": "The train travels 210 km in 3 hours, so its speed is $ \\frac{210}{3} = 70 $ km/h. In 5 hours, it travels $ 70 \\times 5 = 350 $ km.  \nAnswer: 350"
+   },
+   {
+    "right": 391,
+    "got": "391",
+    "ok": true,
+    "text": "17 * 23 = 391\n\nAnswer: 391"
+   },
+   {
+    "right": 18,
+    "got": "18",
+    "ok": true,
+    "text": "Tom starts with 48 apples. He gives a quarter (48 ÷ 4 = 12) to Eva, leaving him with 36 apples. Then he gives half of the rest (36 ÷ 2 = 18) to Jan. He has 18 apples left.\n\nAnswer: 18"
+   },
+   {
+    "right": 820,
+    "got": "820",
+    "ok": true,
+    "text": "The sum of the first $ n $ integers is given by the formula $ \\frac{n(n+1)}{2} $. For $ n = 40 $, the sum is $ \\frac{40 \\times 41}{2} = 820 $.\n\nAnswer: 820"
+   },
+   {
+    "right": 77,
+    "got": "77",
+    "ok": true,
+    "text": "The formula for the perimeter of a rectangle is $ P = 2(\\text{length} + \\text{width}) $. Given $ P = 36 $ and $ \\text{width} = 7 $:\n\n$$\n36 = 2(\\text{length} + 7)\n$$\n$$\n18 = \\text{length} + 7\n$$\n$$\n\\text{length} = 11\n$$\n\nNow, the area is $ \\text{length} \\times \\text{width} = 11 \\times 7 = 77 $.\n\nAnswer: 77"
+   },
+   {
+    "right": 8,
+    "got": "8",
+    "ok": true,
+    "text": "The prime numbers between 10 and 40 are: 11, 13, 17, 19, 23, 29, 31, 37.  \nThere are 8 prime numbers.\n\nAnswer: 8"
+   },
+   {
+    "right": 90,
+    "got": "90",
+    "ok": true,
+    "text": "First, increase 80 by 25%: $ 80 \\times 1.25 = 100 $.  \nThen, decrease 100 by 10%: $ 100 \\times 0.90 = 90 $.  \n\nAnswer: 90"
+   },
+   {
+    "right": 15,
+    "got": "15",
+    "ok": true,
+    "text": "Subtract 3x from both sides: 2x - 12 = 18.  \nAdd 12 to both sides: 2x = 30.  \nDivide by 2: x = 15.\n\nAnswer: 15"
+   },
+   {
+    "right": 2,
+    "got": "2",
+    "ok": true,
+    "text": "To find the remainder when 1234 is divided by 7, we can perform the division:\n\n1234 ÷ 7 = 176 with a remainder of 2.\n\nAnswer: 2"
+   },
+   {
+    "right": 6,
+    "got": "6",
+    "ok": true,
+    "text": "If three workers take 8 days, the total work is $3 \\times 8 = 24$ worker-days. With 4 workers, the time needed is $24 \\div 4 = 6$ days.\n\nAnswer: 6"
+   },
+   {
+    "right": 84,
+    "got": "84",
+    "ok": true,
+    "text": "The code calculates the sum of squares of numbers from 1 to 7 (inclusive) where the number is odd (since `i % 2` is true for odd numbers).\n\nOdd numbers in that range: 1, 3, 5, 7.  \nSquares: 1, 9, 25, 49.  \nSum: 1 + 9 + 25 + 49 = 84.\n\nAnswer: 84"
+   }
+  ]
+ },
+ "peak_gb": 24.14
+}

@@ -1,0 +1,40 @@
+{
+ "mlx": "0.33.0",
+ "layers": 4,
+ "repeat": 12,
+ "env": {},
+ "arms": {
+  "stock": {
+   "ms": 10.7244,
+   "min": 10.5541,
+   "max": 10.9805,
+   "saved_ms": 0.0,
+   "build_ms": 1.466,
+   "submit_ms": 9.243
+  },
+  "dropin": {
+   "ms": 10.7171,
+   "min": 10.4167,
+   "max": 11.3199,
+   "saved_ms": 0.0073,
+   "build_ms": 1.468,
+   "submit_ms": 9.225
+  },
+  "direct": {
+   "ms": 10.8118,
+   "min": 10.5472,
+   "max": 11.3613,
+   "saved_ms": -0.0874,
+   "build_ms": 1.598,
+   "submit_ms": 9.18
+  },
+  "nohead": {
+   "ms": 10.5576,
+   "min": 10.1477,
+   "max": 11.0695,
+   "saved_ms": 0.1668,
+   "build_ms": 1.496,
+   "submit_ms": 9.034
+  }
+ }
+}
