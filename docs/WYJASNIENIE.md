@@ -19,8 +19,8 @@ Policzmy Qwen3-30B-A3B (D=2048, F=768), wagi 4-bitowe z grupami 64, czyli ~4,5 b
 
 - jeden ekspert: 3 · 2048 · 768 · 4,5/8 B ≈ **2,65 MB**;
 - jeden token w jednej warstwie: 8 ekspertów ≈ **21 MB**;
-- 48 warstw: ≈ **1 GB samych ekspertów na token**, a z atencją, embeddingami i lm_head ≈ **1,9 GB na token**;
-- przy 240 GB/s daje to sufit ≈ **126 tokenów/s**, choćby GPU liczył nieskończenie szybko.
+- 48 warstw: ≈ **1 GB samych ekspertów na token**, a z atencją, embeddingami i lm_head ≈ **1,7 GB na token** (eksperci 1,02, atencja 0,51, lm_head 0,18);
+- przy 240 GB/s daje to sufit ≈ **140 tokenów/s**, choćby GPU liczył nieskończenie szybko.
 
 Obliczeń jest przy tym mało. Mnożenie wektora przez macierz to 2 FLOP-y na wagę, a GPU robi biliony FLOP-ów na sekundę. Pamięć jest więc wąskim gardłem. To pierwsze i najważniejsze spostrzeżenie: **optymalizacja = czytać mniej bajtów albo czytać je szybciej**.
 
