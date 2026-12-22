@@ -1,0 +1,7 @@
+stand-in: 40 layers, 4.1 GB, kernels support it: True
+values that differ: {'outputs': 0, 'states': 0}   (6 layers x 24 tokens, the state compared after every token)
+broken: replay: two roundings instead of one    {'outputs': 175, 'states': 13211951}
+broken: replay: decay after the update          {'outputs': 253311, 'states': 68398840}
+broken: replay: decay of the next head          {'outputs': 281804, 'states': 69820196}
+broken: the newest update forgotten             {'outputs': 279564, 'states': 69813854}
+not caught: 0 of 4

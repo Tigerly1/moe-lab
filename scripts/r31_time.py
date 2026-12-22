@@ -28,6 +28,7 @@ import hashlib
 from r27_full_qwen4 import ROOT, SWAP0, digest, guard, swap
 from r31_qwen36 import Step, stock_model, supported
 from r33_overlap import Step as Overlap
+from r34_late_state import Step as Late, flush
 
 N, ROUNDS = int(os.environ.get("N", 64)), int(os.environ.get("ROUNDS", 3))
 CONTEXTS = [int(c) for c in os.environ.get("CONTEXTS", "46,4000").split(",")]
@@ -78,7 +79,7 @@ def main():
         text = load_tokenizer(path).encode("".join((ROOT / "docs" / f).read_text() for f in ("RESULTS.md", "RESEARCH.md", "ACHIEVEMENTS.md")))
     else:
         text = mx.random.randint(0, 248000, (20000,), key=mx.random.key(1)).tolist()
-    arms, stock_linear = {"stock": None, "kernels": Step(), "overlap": Overlap()}, nn.QuantizedLinear.__call__
+    arms, stock_linear = {"stock": None, "kernels": Step(), "overlap": Overlap(), "late state": Late()}, nn.QuantizedLinear.__call__
     if os.environ.get("CODED"):
         import r32_coded
 
@@ -106,6 +107,7 @@ def main():
         ms = (time.perf_counter() - t0) / (n - 1) * 1e3
         guard()
         if keep:
+            flush(cache)
             for _, a in tree_flatten([c.state for c in cache]):
                 if isinstance(a, mx.array):
                     digest(h, a)

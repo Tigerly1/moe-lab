@@ -1,0 +1,37 @@
+{
+ "mlx": "0.33.0",
+ "full_model": false,
+ "tokens": 62,
+ "46": {
+  "same_bits": {
+   "stock": true,
+   "kernels": true,
+   "overlap": true,
+   "late state": true
+  },
+  "different_tokens_in_text": 33,
+  "ms": {
+   "stock": [
+    10.886656425771166,
+    10.898758886290377
+   ],
+   "kernels": [
+    9.340858606041456,
+    9.33650750514181
+   ],
+   "overlap": [
+    9.131455606948888,
+    9.134377047541689
+   ],
+   "late state": [
+    8.877901639025962,
+    8.879974721091205
+   ]
+  }
+ },
+ "peak_gb": 4.28772233,
+ "swap_mb": [
+  6257.0,
+  6257.0
+ ]
+}

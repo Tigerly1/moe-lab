@@ -287,7 +287,7 @@ def byte_wall():
     """Full Qwen4 and Qwen3.6, short context: ms per token split into the reading of the weights and everything else."""
     med = lambda f, c, a: np.median(R(f)[c][a]) if "r27" in f else np.median(R(f)[c]["ms"][a])
     q4 = [np.mean([med(f"r27/time_{n}.json", "english", a) for n in (1, 2)]) for a in ("stock", "kernels +gate32")]
-    q36 = [np.mean([med(f"r33/full_{n}.json", "46", a) for n in (1, 2)]) for a in ("stock", "overlap")]
+    q36 = [np.mean([med(f"r34/full_{n}.json", "46", a) for n in (1, 2)]) for a in ("stock", "late state")]
     rows = [("Qwen4, mlx-lm", q4[0], 8.89), ("Qwen4, nasze kernele", q4[1], 8.89), ("Qwen3.6, mlx-lm", q36[0], 7.87), ("Qwen3.6, nasze kernele", q36[1], 7.87)]
     fig, ax = plt.subplots(figsize=(6.4, 2.7))
     for y, (_, ms, floor) in zip((3.3, 2.5, 1.0, 0.2), rows):

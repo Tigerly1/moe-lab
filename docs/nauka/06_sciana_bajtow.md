@@ -17,7 +17,7 @@ Szybciej się nie da, dopóki czytasz te same bajty. Reszta czasu to czekanie je
 
 ![Ściana bajtów](../thesis/fig/byte_wall.png)
 
-Szara część zostaje. Skracać można tylko niebieską. Dlatego ta sama metoda dała 1,43× na Qwen4 i 1,20× na Qwen3.6.
+Szara część zostaje. Skracać można tylko niebieską. Dlatego ta sama metoda dała 1,43× na Qwen4 i 1,23× na Qwen3.6.
 
 ## Skąd biorą się te 1,80 GB
 
@@ -45,7 +45,7 @@ skala        = przesunięcie / mała liczba całkowita     (zaokrąglone do bf16
 
 Skala wynika więc z przesunięcia i liczby od 1 do ok. 15. Zgadza się to w ponad miliardzie sprawdzonych grup z dwóch modeli. Wyjątkiem są grupy z przesunięciem 0. Zamiast 16 bitów wystarczą 4, czyli 4,2% mniej bajtów.
 
-**3. Zapisuj stan rzadziej.** Zapis można odłożyć i odtworzyć brakujące kroki w rejestrach. Szacunek: 1,7%. Jeszcze niezbudowane.
+**3. Zapisuj stan rzadziej.** Zapis można odłożyć i odtworzyć brakujące kroki w rejestrach. Szacunek mówił 1,7%, pomiar dał 2,9%. Szczegóły niżej.
 
 ## Zimne i gorące wagi: test, który skłamał
 
@@ -74,6 +74,20 @@ jest:    router + wspólny (góra) | wybór 8 + wspólny (dół) | 8 ekspertów 
 ```
 
 Kroków jest tyle samo i działania są te same. Blok skrócił się z 98 do 93 µs, a cały zysk urósł z 1,17× do 1,20×.
+
+## Co zadziałało: zapisz różnicę, nie całość
+
+Stan liniowej atencji to 32 macierze 128 × 128 na warstwę. Token zmienia każdą prosto:
+
+```text
+S = g * S + k * delta        k: 128 liczb,  delta: 128 liczb,  g: jedna liczba
+```
+
+Cała nowa macierz to 16 384 liczby, ale opisuje ją 257 liczb. Kernel oddaje więc te 257, a macierz zapisuje co czwarty token. Pozostałe tokeny czytają stare S i powtarzają brakujące zmiany.
+
+Dlaczego bity się zgadzają? Bo powtarzamy **te same** działania w tej samej kolejności, z tym samym `fma`. Wersja z dwoma zaokrągleniami zamiast jednego została złapana: 13 mln różnych wartości stanu.
+
+Cena: między zapisami pamięć podręczna jest nieaktualna. Kto chce ją przeczytać, musi najpierw wywołać `flush()`.
 
 ## Słaby test znowu dał o sobie znać
 
