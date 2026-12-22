@@ -32,9 +32,10 @@ def bits(a):
     return a.view({1: mx.uint8, 2: mx.uint16, 4: mx.uint32, 8: mx.uint64}[a.itemsize])
 
 
-def main():
-    m = build(sys.argv[3])
-    cfg = json.loads((Path(sys.argv[3]).parent / "config.json").read_text())["text_config"]
+def stand_in(part):
+    """r25's 4 real layers x 10, plus a small random n-gram layer in layer 2."""
+    m = build(part)
+    cfg = json.loads((Path(part).parent / "config.json").read_text())["text_config"]
     assert cfg["ple_layer_ids"] == [2]
     ple = layers.PLELayer(config.TextArgs.from_dict(cfg | {"ngram_vocab_size_base": 10000}), ple_layer_index=0)
     ple.set_dtype(mx.bfloat16)
@@ -43,6 +44,11 @@ def main():
     second = copy.copy(m.layers[1])
     second.ple = ple
     m.model.layers = m.layers[:1] + [second] + m.layers[2:]
+    return m
+
+
+def main():
+    m = stand_in(sys.argv[3])
     gates = [(l.mlp.gate.weight, l.mlp.gate.weight.astype(mx.float32)) for l in m.layers[:LAYERS]]
     mx.eval(gates)
     print("the kernels support this model:", supported(m.model))
@@ -93,4 +99,5 @@ def main():
     print(f"peak {mx.get_peak_memory() / 1e9:.2f} GB")
 
 
-main()
+if __name__ == "__main__":
+    main()

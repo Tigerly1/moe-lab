@@ -68,7 +68,8 @@ def supported(model):
 class Step:
     """The compiled pieces; all layers of a kind share a trace, their parameters are inputs."""
 
-    def __init__(self, moe=None, delta=False):
+    def __init__(self, moe=None, delta=False, attention=lambda att, x, cache: att(x, None, cache)):
+        self.attention = attention
         self.moe, self.linear, self.fns, self.params = moe, _linear_fused if delta else _linear, {}, {}
         self.ok = {}
 
@@ -118,5 +119,5 @@ class Step:
                 c.advance(1)
             else:
                 h, x, inj = self.call(_pre, layer, h, x, inj)
-                h, x, inj = self.call(_mlp, layer, h, layer.self_attn(x, None, c), inj)
+                h, x, inj = self.call(_mlp, layer, h, self.attention(layer.self_attn, x, c), inj)
         return model.hyper_connection_mixer(layers._inject(h, x, inj[None, None]))
