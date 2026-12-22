@@ -46,6 +46,7 @@ Systemy te optymalizują głównie trening i prefill, czyli reżim dużych `T`.
 
 - **FlashMoE** [26] wykonuje całą rozproszoną warstwę MoE, łącznie z komunikacją, w jednym kernelu.
 - **MonoMoE** [27] to megakernel dla kwantyzowanego dekodowania MoE, eliminujący narzut wielu uruchomień.
+- **DeltaLog** [69] odkłada zapis stanu liniowej atencji: trzyma gęstą bazę i dziennik małych zmian, scalany co 4–8 tokenów. Autorzy mierzą 64–256 rozmów naraz na GPU NVIDIA i podają zgodność w granicach tolerancji. Rozdział 6.13 stosuje tę samą zasadę dla jednej rozmowy, z równymi bitami.
 - **TritonMoE** [28] proponuje przenośny dispatch MoE w Tritonie, bez zależności od CUDA. To najbliższa praca dotycząca przenośności między architekturami, ale obejmuje tylko GPU dyskretne (NVIDIA i AMD ⚠ szczegóły platform niezweryfikowane).
 - **TaxBreak** [60] rozkłada narzuty inferencji LLM (uruchomienia kerneli, host) na składowe, co uzasadnia fuzję w reżimie dekodowania.
 
@@ -213,3 +214,4 @@ Identyfikatory arXiv sprawdzone na arxiv.org (2026-11-07), DOI przez Crossref, a
 [66] ggml-org/llama.cpp, PR #12612 (mul_mv_id vs mul_mm_id wg liczby wierszy na eksperta), https://github.com/ggml-org/llama.cpp/pull/12612 (⚠ do weryfikacji)
 [67] ml-explore/mlx, zgłoszenie #4509, PR #4598, PR #4572, https://github.com/ml-explore/mlx
 [68] ml-explore/mlx-lm, PR #626 (batching w serwerze), https://github.com/ml-explore/mlx-lm/pull/626 (⚠ do weryfikacji)
+[69] J. Lin, J. Sun, G. Sun, „DeltaLog: Deferred Materialization of Recurrent States for Linear Attention Decoding”, 2026. arXiv:2608.15533.

@@ -18,7 +18,8 @@ Every linear-attention layer reads and writes a 2.1 MB state for each token. Now
 - **The estimate was too low:** 0.16 ms from parts, 0.26 ms measured.
 - **Rhythm (stand-in, one launch each):** every 2nd token 8.98 ms, 3rd 8.89, 4th 8.87, 6th 8.88.
 - **The price:** between writes the cache is behind. `flush()` must run before other code reads, saves or trims it.
-- **Prior art not searched.** The rank-one update itself is the published rule of gated delta networks.
+- **The idea is not new.** DeltaLog (arXiv 2608.15533, August 2026) defers the same state write, also on Qwen3.6-35B-A3B: a dense base and a log of small updates, merged every 8th token. I built this before finding the paper.
+- **What differs here:** DeltaLog sums the log in closed form and calls its results "tolerance-equivalent" (output error up to 0.3%); here the updates are replayed in the original order and the bits are equal. DeltaLog reports 64 to 256 conversations on an H200 (1.08-1.20x per token), no result for one conversation; here it is one conversation on Apple. No mention of layers writing in turns was found there.
 
 **The same on Qwen4 (stand-in, two launches, full model pending).** Tokens, log-probabilities and caches equal stock.
 
@@ -39,7 +40,7 @@ The two router launches read almost nothing, so the memory waits. The shared exp
 
 - **Per block:** 98.9 -> 94.1 and 97.6 -> 92.8 us on uncached weights.
 - **Bits:** tokens, log-probabilities and caches equal stock at both contexts. 7 broken kernels, 7 caught (`check.txt`), with 2000 shared gates compared one by one.
-- Not searched: whether another engine already does this.
+- **Prior art (three sources read, not a full search):** hiding small work behind the weight stream is known. MonoMoE (arXiv 2609.04244) does it inside one kernel and shows a baseline where the shared expert's gate runs beside the expert projections. TensorRT-LLM plans to run the router beside the first expert product. None of the three describes the shared expert running during the router.
 
 **The same on Qwen4 (stand-in, two launches): about 1% more.** Here the router reads its bf16 weights as stored and widens them itself, so the second copy in float32 is not needed. Full model pending.
 

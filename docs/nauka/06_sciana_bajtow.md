@@ -87,6 +87,8 @@ Cała nowa macierz to 16 384 liczby, ale opisuje ją 257 liczb. Kernel oddaje wi
 
 Dlaczego bity się zgadzają? Bo powtarzamy **te same** działania w tej samej kolejności, z tym samym `fma`. Wersja z dwoma zaokrągleniami zamiast jednego została złapana: 13 mln różnych wartości stanu.
 
+Ten pomysł ktoś już opublikował: [DeltaLog](https://arxiv.org/abs/2608.15533), sierpień 2026. Oni liczą wiele rozmów naraz i godzą się na małe różnice. My liczymy jedną rozmowę i bity są równe.
+
 Cena: między zapisami pamięć podręczna jest nieaktualna. Kto chce ją przeczytać, musi najpierw wywołać `flush()`.
 
 ## Słaby test znowu dał o sobie znać

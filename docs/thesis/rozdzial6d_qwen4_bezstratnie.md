@@ -89,6 +89,8 @@ Samo przeniesienie kerneli dało 1,16–1,17×. Do 1,20× doprowadziło nakłada
 
 Ostatni krok to rzadszy zapis stanu. Liniowa atencja zmienia stan głowy według wzoru S ← g·S + k·δ. Zamiast zapisywać co token całe S (2,1 MB na warstwę), kernel oddaje k, δ i g (20 KB). Następne tokeny czytają stare S i powtarzają brakujące zmiany w rejestrach, w tej samej kolejności i z tymi samymi zaokrągleniami. Pełny zapis następuje co czwarty token. Stan porównano z mlx-lm po każdym tokenie i nie znaleziono różnic.
 
+Sam pomysł odkładania zapisu jest znany: DeltaLog [69] trzyma stan jako gęstą bazę i dziennik małych zmian, także dla Qwen3.6. Różnica leży w dwóch miejscach. DeltaLog sumuje dziennik wzorem zamkniętym i podaje wyniki równe w granicach tolerancji, a tutaj zmiany są powtarzane po kolei i bity są równe. DeltaLog mierzy od 64 do 256 rozmów naraz na H200 (1,08–1,20× na token), a tutaj działa jedna rozmowa na GPU Apple.
+
 Różnicę między modelami tłumaczy liczba bajtów. Token musi przeczytać wagi, których używa, oraz przeczytać i zapisać stan liniowej atencji. Tego czasu łączenie kerneli nie skróci. Rzadszy zapis stanu zmniejsza samą liczbę bajtów, o ok. 0,2 ms na token; tabela i wykres liczą granicę dla mlx-lm.
 
 ![Ściana bajtów](fig/byte_wall.png)
@@ -108,6 +110,7 @@ Przy 70% trafień i głowicy zgadującej za ok. 2 ms daje to 0,91–0,98×, czyl
 
 ## Co jest nasze, a co znane
 
+- **Znane:** odkładanie zapisu stanu (DeltaLog [69]) i chowanie drobnej pracy za czytaniem wag (MonoMoE [27]).
 - **Znane:** samo łączenie tych części. oMLX (Apache-2.0) ma mniej uruchomień na warstwę niż ta praca, mlx-serve łączy większość. Śledzenie całego kroku Qwen4 próbowano w oMLX (#3334, niescalone).
 - **Możliwe, że nasze:** zgodność całego kroku z mlx-lm co do bitu, testy na zepsutych wersjach oraz rozkład zysku na M4 Pro. Nie znaleziono takiego wyniku, ale przegląd nie był systematyczny.
 
