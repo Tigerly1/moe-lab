@@ -1,6 +1,6 @@
 # 6.13. Szybszy token bez zmiany wyniku: Qwen4-35B-A3B
 
-*Szkic roboczy z 22.12.2026. Liczby: `runs/r26/`, `runs/r27/` i `runs/r29/`–`runs/r34/`. Do przepisania własnymi słowami.*
+*Szkic roboczy z 22.12.2026. Liczby: `runs/r26/`, `runs/r27/` i `runs/r29/`–`runs/r35/`. Do przepisania własnymi słowami.*
 
 ## Pytanie
 
@@ -63,16 +63,16 @@ Przy 4033 tokenach zwykła atencja Qwen4 wybiera do 512 bloków z pamięci podr�
 
 Bity są równe dla pamięci od 5 do 12 000 tokenów.
 
-Z nakładaniem i rzadszym zapisem stanu (opis niżej, przy Qwen3.6) zastępnik osiąga 10,43 / 10,44 ms przy 46 tokenach (**1,50×**) i 11,27 / 11,20 ms przy 4033 (**1,56× / 1,57×**). Ten sam pomiar powtórzono na 40 prawdziwych warstwach modelu, po dwa uruchomienia, ms na token:
+Z nakładaniem i rzadszym zapisem stanu (opis niżej, przy Qwen3.6) zastępnik osiąga 10,43 / 10,44 ms przy 46 tokenach (**1,50×**) i 11,27 / 11,20 ms przy 4033 (**1,56× / 1,57×**). Ten sam pomiar powtórzono na całym modelu (31,3 GB, 4 rundy po 64 tokeny, dwa uruchomienia), ms na token:
 
-| Kontekst | mlx-lm | wszystkie kernele | zysk |
-|---|---|---|---|
-| 46 | 16,21 / 16,68 | 10,63 / 10,74 | **1,53× / 1,54×** |
-| 4033 | 18,73 / 18,74 | 11,48 / 11,53 | **1,63× / 1,63×** |
+| Kontekst | mlx-lm | kernele z rundy 26 | wszystkie kernele | zysk |
+|---|---|---|---|---|
+| 46 | 16,79 / 17,05 | 11,74 / 11,78 | 10,59 / 10,68 | **1,58× / 1,60×** |
+| 4033 | 18,89 / 19,14 | 13,24 / 13,36 | 11,41 / 11,50 | **1,66× / 1,67×** |
 
-Zastrzeżenie: 12 GB tabel n-gramów przycięto do 10 007 wierszy każda, żeby test zmieścił się w 21 GB. Kernel wykonuje tę samą pracę, ale na innych wierszach. Z pełnymi tabelami zmierzono dotąd tylko wcześniejsze kernele (1,43×).
+Tokeny, logarytmy prawdopodobieństw i pamięć podręczna są w obu uruchomieniach identyczne z mlx-lm.
 
-Równość bitów sprawdzono już na prawdziwych wagach wszystkich 40 warstw. Warstwa potrzebuje tylko wyjścia poprzedniej, więc w pamięci wystarczy jedna naraz: szczyt to 1,8 GB zamiast 33 GB. Dla kontekstu 46 i 4000 tokenów wyjścia, stany i logity 32 kolejnych tokenów są identyczne. Tabele n-gramów (12 GB) zostają na dysku, a numery wierszy liczone przez kernel sprawdzono osobno (`runs/r35/`).
+Równość bitów można sprawdzić także bez ładowania całego modelu. Warstwa potrzebuje tylko wyjścia poprzedniej, więc w pamięci wystarczy jedna naraz: szczyt to 1,8 GB zamiast 33 GB. Dla kontekstu 46 i 4000 tokenów wyjścia, stany i logity 32 kolejnych tokenów są identyczne. Tabele n-gramów (12 GB) zostają na dysku, a numery wierszy liczone przez kernel sprawdzono osobno (`runs/r35/`).
 
 ## Dowód braku straty
 
@@ -88,8 +88,7 @@ Jedna zepsuta wersja nadal nie jest wykrywana: kolejność 16 sum częściowych 
 
 | model | zysk | zgodność bitów | pomiar |
 |---|---|---|---|
-| Qwen4-35B-A3B | **1,53×** | tak | 40 prawdziwych warstw, przycięte tabele n-gramów |
-| Qwen4-35B-A3B, wcześniejsze kernele | 1,43× | tak | pełny model |
+| Qwen4-35B-A3B | **1,58–1,60×** | tak | pełny model |
 | Qwen3.6-35B-A3B | **1,23×** | tak | pełny model |
 | Qwen3-30B-A3B | 1,06× | tak | zastępnik |
 
@@ -107,7 +106,7 @@ Różnicę między modelami tłumaczy liczba bajtów. Token musi przeczytać wag
 
 | model | bajty na token | samo czytanie | ponad to w mlx-lm | ponad to u nas |
 |---|---|---|---|---|
-| Qwen4 | 2,03 GB | 8,9 ms | 7,8 ms | 2,7 ms |
+| Qwen4 | 2,03 GB | 8,9 ms | 8,0 ms | 1,7 ms |
 | Qwen3.6 | 1,80 GB | 7,9 ms | 3,1 ms | 1,0 ms |
 
 Wniosek: zysk zależy od liczby małych, zależnych od siebie operacji. Górną granicę da się policzyć przed napisaniem kernela, z samych nagłówków plików modelu.

@@ -4,20 +4,20 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
-## 2026-12-22 — Qwen4, 40 real layers: 1.53x on a short chat, 1.63x at 4033 tokens, bit-identical
+## 2026-12-23 — the whole Qwen4-35B-A3B: 1.58-1.60x on a short chat, 1.66-1.67x at 4033 tokens, bit-identical
 
-All kernels of rounds 26 to 34, one chat, the whole step from token to token. Two launches per context, `scripts/r29_time.py` with `TRIM=1`, `runs/r35/full_*`.
+All kernels of rounds 26 to 34 on the whole 4-bit model (31.3 GB, nothing cut), one chat, the whole step from token to token, 4 rounds of 64 tokens. Two launches. `scripts/r29_time.py`, `runs/r35/whole_1.json`, `whole_2.json`.
 
 | arm | context 46, ms | gain | context 4033, ms | gain |
 |---|---|---|---|---|
-| stock mlx-lm | 16.21 / 16.68 | 1.00x | 18.73 / 18.74 | 1.00x |
-| round 26 | 11.30 / 11.51 | 1.44x / 1.47x | 12.89 / 12.91 | 1.45x / 1.45x |
-| all kernels | 10.63 / 10.74 (94 tok/s) | **1.53x / 1.54x** | 11.48 / 11.53 (87 tok/s) | **1.63x / 1.63x** |
+| stock mlx-lm | 16.79 / 17.05 (59 tok/s) | 1.00x | 18.89 / 19.14 (53 tok/s) | 1.00x |
+| round 26 | 11.74 / 11.78 | 1.43x / 1.45x | 13.24 / 13.36 | 1.43x / 1.43x |
+| all kernels | 10.59 / 10.68 (94 tok/s) | **1.58x / 1.60x** | 11.41 / 11.50 (87 tok/s) | **1.66x / 1.67x** |
 
-- **Not the full 33 GB model.** The layers, the embedding and the output head are the real ones. The 12 GB of n-gram tables are cut to their first 10,007 rows each, so that the run needs 20 to 21 GB. The lookup does the same work on other rows; the text it writes is therefore not the model's text.
-- **What the cut changes in time is not settled.** With full tables (round 27, another prompt) stock took 16.65 ms at 46 and 18.5 ms at 4033, round 26 took 11.63 and 13.03. The confirmed gain with full tables stays 1.43x, with the kernels of round 26 only.
-- **Noise:** context 4033 is quiet (rounds within 2%). At 46 stock drifted from 16.2 to 18.5 ms in some rounds, once while Chrome was open; the best rounds of each arm give 1.53x and 1.54x. One earlier launch is discarded as too noisy (`full_46_noisy.json`).
-- **Bits:** tokens, log-probabilities and caches equal stock in every launch.
+- **Bits:** tokens, log-probabilities and caches equal stock in both launches and at both contexts.
+- **Quiet:** the rounds of an arm agree within about 1%. Chrome closed, on power, swap unchanged (6049 MB), peak 32.5 GB.
+- **Holds for** this GPU (M4 Pro), macOS 26.6.2, MLX 0.33.0, one chat, decode only. Not compared in speed with oMLX or mlx-serve.
+- **Cut tables, for smaller machines:** with the n-gram tables cut to 10,007 rows the same test needs 21 GB and gives 1.53x / 1.54x and 1.63x / 1.63x (`TRIM=1`, `runs/r35/full_*`). So the cut makes the gain look smaller, not larger.
 
 ## 2026-12-22 — all 40 layers of the real Qwen4 are bit-identical, checked in 1.8 GB instead of 33 GB
 
