@@ -4,6 +4,24 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-23 — Qwen3.6, piece by piece: two blocks alone give 1.18x of the 1.23x, bit-identical (stand-in)
+
+Which piece would be worth a small pull request? Each arm replaces one block's `__call__` for one token and leaves the rest of mlx-lm (main bd0c171, with its packed delta kernel) as it is. `scripts/r36_parts.py`, `runs/r36/`. Two launches at context 46, one at 4000.
+
+| piece | context 46 | context 4000 | same bits |
+|---|---|---|---|
+| attention block (linear attention) | 1.04x / 1.04x | 1.04x | yes |
+| MoE block | 1.13x / 1.12x | 1.12x | yes |
+| both blocks | 1.18x / 1.17x | 1.17x | yes |
+| whole step of round 34 | 1.23x / 1.23x | 1.22x | yes |
+| mlx-lm #2053 (experts) | 1.05x / 1.05x | - | no |
+| mlx-lm #2053 + #2054 (experts, router) | 1.12x (one launch) | 1.11x | no |
+| layers traced once, no kernel of ours | 1.00x / 1.00x | - | yes |
+
+- **The MoE block is no faster than #2053 + #2054 in a way that matters:** 9.78 against 9.85 ms. Its advantage is equal bits. Different bits in #2053 and #2054 are not an error; they are tested against float32.
+- **Nobody has the attention block open,** and it adds to either MoE version.
+- **Tracing the layers does nothing here,** as on Qwen3-MoE. On Qwen4 it gave 1.06-1.09x.
+
 ## 2026-12-23 — the whole Qwen4-35B-A3B: 1.58-1.60x on a short chat, 1.66-1.67x at 4033 tokens, bit-identical
 
 All kernels of rounds 26 to 34 on the whole 4-bit model (31.3 GB, nothing cut), one chat, the whole step from token to token, 4 rounds of 64 tokens. Two launches. `scripts/r29_time.py`, `runs/r35/whole_1.json`, `whole_2.json`.
