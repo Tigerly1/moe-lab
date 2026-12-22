@@ -1,0 +1,6 @@
+out_proj 4096     0 values differ;  us:  1: 18 -> 31  2: 31 -> 35  4: 54 -> 125  8: 101 -> 207
+q_proj 2048       0 values differ;  us:  1: 29 -> 58  2: 54 -> 63  4: 102 -> 257  8: 199 -> 437
+lm_head           0 values differ;  us:  1: 1109 -> 1575  2: 2203 -> 1725  4: 4401 -> 7666  8: 8803 -> 11922
+hyper-connection  0 values differ;  us:  1: 10 -> 10  2: 23 -> 23  4: 44 -> 42  8: 92 -> 90
+linear attention  0 values differ;  us:  1: 112 -> 117  2: 186 -> 139  4: 336 -> 568  8: 605 -> 705
+experts           0 values differ;  us:  1: 88 -> 89  2: 183 -> 182  4: 377 -> 374  8: 710 -> 712
