@@ -24,6 +24,7 @@ from r26_model import Step, stock_model
 from r27_full_qwen4 import ROOT, digest, guard, hashlib, load, load_tokenizer
 from r29_attention import attention_token
 from r29_ngram import ngram_token
+from r33_qwen4 import block as overlap
 
 N, ROUNDS = int(os.environ.get("N", 64)), int(os.environ.get("ROUNDS", 3))
 CONTEXTS = [int(c) for c in os.environ.get("CONTEXTS", "46,2300,4033,8000").split(",")]
@@ -43,13 +44,14 @@ def main():
     gates = [(l.mlp.gate.weight, l.mlp.gate.weight.astype(mx.float32)) for l in layers]
     mx.eval(gates)
     arms = {"stock": None, "round 26": Step(r26_moe.block, True), "+ attention": Step(r26_moe.block, True, attention=attention_token),
-            "+ n-gram": Step(r26_moe.block, True, attention_token, ngram_token)}
+            "+ n-gram": Step(r26_moe.block, True, attention_token, ngram_token),
+            "+ overlap": Step(overlap, True, attention_token, ngram_token)}
 
     def go(arm, ctx, start, n, keep=False):
         step = arms[arm]
         qwen4.Qwen4ExpModel.__call__ = (lambda self, *a, **k: step(self, *a, **k)) if step else stock_model
         for l, g in zip(layers, gates):
-            l.mlp.gate.weight = g[step is not None]
+            l.mlp.gate.weight = g[step is not None and arm != "+ overlap"]  # the overlap reads bf16
         cache, h, toks = copy.deepcopy(start), hashlib.sha256(), []
         for i, (t, lp) in enumerate(generate_step(mx.array(text[ctx : ctx + 1]), m, max_tokens=n, prompt_cache=cache)):
             if i == 0:

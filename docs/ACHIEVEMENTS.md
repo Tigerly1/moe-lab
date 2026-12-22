@@ -18,6 +18,15 @@ The two router launches read almost nothing, so the memory waits. The shared exp
 - **Bits:** tokens, log-probabilities and caches equal stock at both contexts. 7 broken kernels, 7 caught (`check.txt`), with 2000 shared gates compared one by one.
 - Not searched: whether another engine already does this.
 
+**The same on Qwen4 (stand-in, two launches): about 1% more.** Here the router reads its bf16 weights as stored and widens them itself, so the second copy in float32 is not needed. Full model pending.
+
+| context | stock | all kernels so far | + overlap | gain |
+|---|---|---|---|---|
+| 46 | 15.52 / 15.61 | 10.84 / 10.83 | 10.72 / 10.72 | **1.45x / 1.46x** |
+| 4033 | 17.51 / 17.48 | 11.61 / 11.59 | 11.49 / 11.48 | **1.53x / 1.52x** |
+
+Bits equal, 6 broken kernels caught (`check_qwen4.txt`). One of them, a more precise `exp`, passed the first test: the rounding of the block's output hid it. The weights are now also compared in float32.
+
 **Dropped (round 32): coded scales in the whole step.** Same bits, but 9.47 -> 9.77 ms on the stand-in. The expert kernels lose 316 us per token; everything else together gains about 90 us, 1%. `r32_ablation.py`, one launch.
 
 ## 2026-12-22 — the kernels carry over: full Qwen3.6-35B-A3B, one chat, 1.15-1.16x faster, bit-identical

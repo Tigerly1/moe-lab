@@ -1,0 +1,8 @@
+values that differ: {'weights': 0, 'router': 0, 'shared gate': 0, 'block': 0}
+broken: FIRST   router: values of a lane added backwards    {'router': 129046, 'block': 2}
+broken: FIRST   router: product rounded to bf16             {'router': 255997, 'block': 29122}
+broken: FIRST   shared gate: sigmoid of an unrounded sum    {'shared gate': 358, 'block': 25597}
+broken: SECOND  softmax weights: precise exp                {'weights': 1212}
+broken: LAST    experts summed in bf16                      {'block': 45330}
+broken: LAST    expert output not rounded                   {'block': 29232}
+not caught: 0 of 6

@@ -11,11 +11,7 @@ rounding and every order of additions of MLX 0.33.0 stays.
 import mlx.core as mx
 from r26_hyper import HEADER
 
-ROUTE = mx.fast.metal_kernel(
-    name="r26_route",
-    input_names=["logits"],
-    output_names=["inds", "weights"],
-    source="""
+ROUTE_SRC = """
     uint lane = thread_index_in_simdgroup;
     constexpr int R = (E + 31) / 32;
     float v[R];
@@ -35,13 +31,13 @@ ROUTE = mx.fast.metal_kernel(
     float e[4], z = 0;
     for (int i = 0; i < 4; i++) {
         int k = lane * 4 + i;
-        e[i] = k < K ? SOFTMAX_EXP(top[k] - top[0]) : 0.0f;
+        e[i] = k < K ? metal::fast::exp(top[k] - top[0]) : 0.0f;
         z += e[i];
     }
     z = 1 / simd_sum(z);
     for (int i = 0; i < 4; i++) if (int(lane * 4 + i) < K) weights[lane * 4 + i] = e[i] * z;
-""".replace("SOFTMAX_EXP", "metal::fast::exp"),
-)
+"""
+ROUTE = mx.fast.metal_kernel(name="r26_route", input_names=["logits"], output_names=["inds", "weights"], source=ROUTE_SRC)
 
 # A threadgroup takes SPT rows of one slot; slot K is the shared expert, the group after it the shared gate row.
 GATE_UP = mx.fast.metal_kernel(
