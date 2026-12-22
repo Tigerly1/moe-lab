@@ -68,8 +68,9 @@ def supported(model):
 class Step:
     """The compiled pieces; all layers of a kind share a trace, their parameters are inputs."""
 
-    def __init__(self, moe=None, delta=False, attention=lambda att, x, cache: att(x, None, cache)):
-        self.attention = attention
+    def __init__(self, moe=None, delta=False, attention=lambda att, x, cache: att(x, None, cache),
+                 ngram=lambda ple, h, ids, cache: ple(h, ids, cache)):
+        self.attention, self.ngram = attention, ngram
         self.moe, self.linear, self.fns, self.params = moe, _linear_fused if delta else _linear, {}, {}
         self.ok = {}
 
@@ -112,7 +113,7 @@ class Step:
         for layer, c in zip(model.layers, cache, strict=True):
             if layer.ple is not None:
                 h = layers._inject(h, x, inj[None, None])
-                h = h + layer.ple(h, ids, c)
+                h = h + self.ngram(layer.ple, h, ids, c)
                 x, inj = mx.zeros_like(x), mx.zeros_like(inj)
             if layer.layer_type == "linear_attention":
                 h, x, inj, c[0], c[1] = self.call(self.linear, layer, h, x, inj, c[0], c[1])

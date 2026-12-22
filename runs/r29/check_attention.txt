@@ -1,0 +1,32 @@
+cache      5 scale  0.1: 0 of 32768 output values differ, 0 in the caches
+cache      5 scale  1.0: 0 of 32768 output values differ, 0 in the caches
+cache      5 scale  8.0: 0 of 32768 output values differ, 0 in the caches
+cache    700 scale  0.1: 0 of 32768 output values differ, 0 in the caches
+cache    700 scale  1.0: 0 of 32768 output values differ, 0 in the caches
+cache    700 scale  8.0: 0 of 32768 output values differ, 0 in the caches
+cache   2040 scale  0.1: 0 of 32768 output values differ, 0 in the caches
+cache   2040 scale  1.0: 0 of 32768 output values differ, 0 in the caches
+cache   2040 scale  8.0: 0 of 32768 output values differ, 0 in the caches
+cache   4001 scale  0.1: 0 of 32768 output values differ, 0 in the caches
+cache   4001 scale  1.0: 0 of 32768 output values differ, 0 in the caches
+cache   4001 scale  8.0: 0 of 32768 output values differ, 0 in the caches
+cache   8190 scale  0.1: 0 of 32768 output values differ, 0 in the caches
+cache   8190 scale  1.0: 0 of 32768 output values differ, 0 in the caches
+cache   8190 scale  8.0: 0 of 32768 output values differ, 0 in the caches
+cache  12000 scale  0.1: 0 of 32768 output values differ, 0 in the caches
+cache  12000 scale  1.0: 0 of 32768 output values differ, 0 in the caches
+cache  12000 scale  8.0: 0 of 32768 output values differ, 0 in the caches
+picked blocks: 0 of 153600 differ over 300 score sets, half of them with ties
+broken variants (must differ):
+  prep: norm not rounded before the weight      19041 of 32768 outputs, 0 picks differ
+  prep: block key at the position of the token   4324 of 32768 outputs, 0 picks differ
+  prep: mean of the block not rounded            1037 of 32768 outputs, 0 picks differ
+  pick: equal scores in another order               0 of 32768 outputs, 43317 picks differ
+  pick: blocks in a mixed order                    86 of 32768 outputs, 102510 picks differ
+  pick: no relu                                 32283 of 32768 outputs, 97345 picks differ
+  read: own block left out                      24560 of 32768 outputs, 0 picks differ
+  read: partial sums a little larger            26755 of 32768 outputs, 0 picks differ
+  read: keys walked backwards                      92 of 32768 outputs, 0 picks differ
+  join: gate in fp32                            20358 of 32768 outputs, 0 picks differ
+  join: output not rounded before the gate      17488 of 32768 outputs, 0 picks differ
+ALL EQUAL

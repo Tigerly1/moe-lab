@@ -1,0 +1,4 @@
+  2300 tokens  score matmul 4.2  argpartition alone 11.3  stock pick 19.1  pick 11.5  stock gather + attention 71.2  read, 1 heads share 38.1  read, 2 heads share 28.8  read, 4 heads share 73.1  read, 8 heads share 83.5  join 7.1
+  4033 tokens  score matmul 7.8  argpartition alone 11.5  stock pick 19.8  pick 11.5  stock gather + attention 70.4  read, 1 heads share 38.0  read, 2 heads share 28.6  read, 4 heads share 73.5  read, 8 heads share 83.6  join 7.0
+  8000 tokens  score matmul 9.8  argpartition alone 15.8  stock pick 22.9  pick 16.1  stock gather + attention 69.9  read, 1 heads share 37.9  read, 2 heads share 28.4  read, 4 heads share 73.5  read, 8 heads share 83.6  join 7.2
+ 12000 tokens  score matmul 12.4  argpartition alone 22.9  stock pick 30.5  pick 30.6  stock gather + attention 70.1  read, 1 heads share 38.3  read, 2 heads share 28.5  read, 4 heads share 74.6  read, 8 heads share 83.6  join 7.2

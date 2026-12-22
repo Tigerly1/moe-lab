@@ -23,6 +23,7 @@ import r26_moe
 from r26_model import Step, stock_model
 from r27_full_qwen4 import ROOT, digest, guard, hashlib, load, load_tokenizer
 from r29_attention import attention_token
+from r29_ngram import ngram_token
 
 N, ROUNDS = int(os.environ.get("N", 64)), int(os.environ.get("ROUNDS", 3))
 CONTEXTS = [int(c) for c in os.environ.get("CONTEXTS", "46,2300,4033,8000").split(",")]
@@ -41,7 +42,8 @@ def main():
     layers = list({id(l): l for l in m.layers}.values())
     gates = [(l.mlp.gate.weight, l.mlp.gate.weight.astype(mx.float32)) for l in layers]
     mx.eval(gates)
-    arms = {"stock": None, "round 26": Step(r26_moe.block, True), "+ attention": Step(r26_moe.block, True, attention_token)}
+    arms = {"stock": None, "round 26": Step(r26_moe.block, True), "+ attention": Step(r26_moe.block, True, attention=attention_token),
+            "+ n-gram": Step(r26_moe.block, True, attention_token, ngram_token)}
 
     def go(arm, ctx, start, n, keep=False):
         step = arms[arm]

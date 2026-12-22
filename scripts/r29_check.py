@@ -54,7 +54,7 @@ def main():
     stock = lambda x, c: att(x, None, c)
     fused = lambda x, c: fast.attention_token(att, x, c)
     total = 0
-    for prompt in (2040, 2300, 4001, 8190, 12000):
+    for prompt in (5, 700, 2040, 4001, 8190, 12000):
         for scale in (0.1, 1.0, 8.0):
             (a, ca), (b, cb) = (tokens(prompt, scale, 16, f) for f in (stock, fused))
             d, dc = differ(a, b), sum(differ(p, q) for p, q in zip(ca, cb))
@@ -66,11 +66,15 @@ def main():
     total += wrong
 
     print("broken variants (must differ):")
-    src = {"pick": fast._PICK, "read": fast._READ, "join": fast._JOIN}
-    names = {"pick": (["s", "root"], ["ids"]), "read": (["q", "keys", "values", "ids", "kv_len", "scale"], ["parts", "sums", "maxs"]),
+    src = {"prep": fast._PREP, "pick": fast._PICK, "read": fast._READ, "join": fast._JOIN}
+    names = {"prep": (["qg", "k", "qk", "raw", "wq", "wk", "wiq", "wik", "offset", "eps", "scale", "log_base"], ["q", "key", "iq", "block"]),
+             "pick": (["s", "root"], ["ids"]), "read": (["q", "keys", "values", "ids", "kv_len", "scale"], ["parts", "sums", "maxs"]),
              "join": (["parts", "sums", "maxs", "gate"], ["out"])}
     ref = tokens(4001, 1.0, 16, stock)[0]
     for k, what, old, new in [
+        ("prep", "norm not rounded before the weight", "T y = w[e] * static_cast<T>(static_cast<float>(vals[e]) * inv);", "T y = static_cast<T>(float(w[e]) * (static_cast<float>(vals[e]) * inv));"),
+        ("prep", "block key at the position of the token", "v == 22 ? offset - 3 : offset", "offset"),
+        ("prep", "mean of the block not rounded", "float f = xi;", "float f = v == 22 ? (float(old[e]) + float(old[128 + e]) + float(old[256 + e]) + float(x[e])) * 0.25f : float(xi);"),
         ("pick", "equal scores in another order", "order[j] = j;", "order[j] = j; score[j] = score[j] * (1 + 1e-7f * (j % 3));"),
         ("pick", "blocks in a mixed order", "ids[j] = order[j];", "ids[(j * 7) % K] = order[j];"),
         ("pick", "no relu", "metal::max(s[h * n + j], 0.0f)", "s[h * n + j]"),

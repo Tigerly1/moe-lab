@@ -1,0 +1,7 @@
+values that differ in 200 cases: lookup 0, convolution 0, states 0, whole layer 0
+broken variants (must differ):
+  lookup: older token kept after end of text     lookup 53795, convolution 0, whole layer 855246
+  lookup: scale of the wrong group               lookup 199198, convolution 0, whole layer 3104095
+  conv: taps added newest first                lookup 0, convolution 9, whole layer 2
+  conv: no rounding before silu                lookup 0, convolution 253830, whole layer 211544
+  conv: silu with a fast exp                   lookup 0, convolution 436, whole layer 272
