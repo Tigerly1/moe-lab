@@ -1,0 +1,7 @@
+stand-in: 40 layers, 4.1 GB, kernels support it: True
+read and write (now)     22.1 us
+read only                12.1 us
+read, replay 1           12.5 us
+read, replay 3           16.0 us
+read, replay 7           18.9 us
+chain alone               0.0 us

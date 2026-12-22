@@ -1,0 +1,10 @@
+stand-in: 40 layers, 4.1 GB, kernels support it: True
+add_norm                        7.9 us   reading its bytes at 228 GB/s:    0.0 us
+delta (in, step, out_proj)    100.8 us   reading its bytes at 228 GB/s:  101.5 us
+out_proj                       18.0 us   reading its bytes at 228 GB/s:   20.7 us
+router matmul                   4.3 us   reading its bytes at 228 GB/s:    2.4 us
+route                           3.2 us   reading its bytes at 228 GB/s:    0.0 us
+moe (all four)                 80.7 us   reading its bytes at 228 GB/s:   72.3 us
+stock moe                     104.7 us   reading its bytes at 228 GB/s:   72.3 us
+stock delta                   125.3 us   reading its bytes at 228 GB/s:    0.0 us
+lm_head                      1090.0 us   reading its bytes at 228 GB/s: 1254.7 us

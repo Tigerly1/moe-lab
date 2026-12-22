@@ -4,6 +4,55 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-22 — the kernels carry over: full Qwen3.6-35B-A3B, one chat, 1.15-1.16x faster, bit-identical
+
+The full 4-bit model (`mlx-community/Qwen3.6-35B-A3B-4bit`, 20.4 GB) on real text. M4 Pro on mains, macOS 26.6.2, MLX 0.33.0, mlx-lm main bd0c171, Chrome open but idle, swap did not move, peak 20.4 GB. Greedy, 3 interleaved rounds of 64 tokens, two launches. `scripts/r31_*.py`, `runs/r31/`.
+
+ms per token (tok/s), launch 1 / 2:
+
+| arm | context 46 | gain | context 4000 | gain |
+|---|---|---|---|---|
+| stock mlx-lm | 10.73 / 10.95 (92) | 1.00x | 11.49 / 11.49 (87) | 1.00x |
+| kernels + traced layers | 9.24 / 9.43 (107) | **1.16x / 1.16x** | 9.95 / 9.94 (101) | **1.15x / 1.16x** |
+
+- **Bits:** 64 tokens, their raw log-probabilities and all cache arrays equal stock at both contexts. 40 of 40 layers on the fast path.
+- **The checks can fail:** 11 broken kernels, 11 caught (`check.txt`). The first version of the test missed one: the shared gate is one number per block, so 48 cases were too few; it now has 3000.
+- **What had to change:** silu instead of sigmoid in the gated norm, an 8-bit router, softmax before the top 8, bf16 expert weights and sums. No hyper-connections. About 200 lines.
+- **Why less than on Qwen4 (1.43x):** Qwen3.6 has fewer small operations. A token must read 1.80 GB, 7.9 ms at 228 GB/s (`r31_floor.py`). Stock has 3.0 ms above that, the kernels 1.5 ms. On Qwen4 it is 7.8 ms and 2.7 ms.
+- **Not measured:** other chips, sampling, batches, other engines. The prompt is not faster.
+
+### Tried on the way
+
+- **The scales of MLX 4-bit weights are redundant.** `mx.quantize` stores bias = the edge of a group and scale = bf16(edge / whole number). Checked: all 580 million groups read from Qwen4 and all 510 million of Qwen3.6 follow this or have bias 0. A 4-bit code can replace the 16-bit scale: 4.2% fewer bytes, same weights. Whether this is known was not searched.
+- **It saves about 3% of a matmul, same bits.** With a table of reciprocals: lm_head 1104 -> 1068 us, `in_proj_qkv` 50.2 -> 48.6, `out_proj` 31.7 -> 30.7. With a division instead of the table everything gets slower. Not yet in the model; an estimate for the whole token is 2-2.5%.
+- **A wrong conclusion, corrected the same day.** The first test read one matrix again and again, so it sat in a cache, and there the coded scales looked slower on small matrices (23 -> 26 us). With a new layer each step, as in the model, they win (`r31_cold.py`, two launches).
+- **Writing the attention state later:** the write costs 10 us per layer, replaying a missed step 1-2 us. Writing every 4th token would save about 0.16 ms (1.7%). An estimate from parts; not built.
+- **The norm with one simdgroup instead of 16:** same bits, slower (8.2 against 4.3 us).
+- **Moving pointers instead of computed addresses:** 3-6% on a plain matmul with uncached weights, nothing on the expert kernels.
+
+## 2026-12-22 — long context on Qwen4: 1.51x at 4033 tokens, bit-identical (stand-in, full model pending)
+
+Kernels for the full attention with its index, and for the n-gram layer. Same machine and versions, Chrome open, two launches. `scripts/r29_*.py`, `runs/r29/`. ms per token:
+
+| context | stock | round 26 | + attention + n-gram | gain |
+|---|---|---|---|---|
+| 46 | 15.65 / 15.58 | 11.20 / 11.16 | 10.96 / 10.86 | **1.43x / 1.44x** |
+| 4033 | 18.14 / 17.50 | 12.74 / 12.57 | 11.59 / 11.60 | **1.55x / 1.51x** |
+
+- **Bits:** 0 differences in outputs and caches for caches of 5 to 12,000 tokens; 0 of 153,600 picked blocks over 300 score sets with ties. 16 broken kernels caught.
+- **How:** the picked keys are read in place, not copied first (gather + attention 70 us -> read 28 us + join 7 us).
+- **A slow spot in MLX:** the n-gram layer uses a depthwise `conv1d` with dilation, which has no short path: 217 us for 8192 channels x 4 taps, 9 us by hand.
+- **Wrong guesses:** picking the top blocks by counting ranks was slower than MLX's sort (33-154 against 19-30 us). Sharing one read of the keys between 4 or 8 heads doubled the time; 2 heads is best. Tracing the n-gram layer gave nothing.
+
+## 2026-12-22 — guessing one token ahead on Qwen4: exact is possible, but no gain on ordinary text (estimate)
+
+Kernels for several tokens in which each token keeps the bits of its own one-token step: 0 differences for 1, 2, 3, 4 and 8 tokens on real weights. `scripts/r30_*.py`, `runs/r30/`.
+
+- **Cost, 1 -> 2 tokens (us):** linear attention 108 -> 144, experts 93 -> 180, hyper-connection 9 -> 23, lm_head 1101 -> 1414. Each token has its own 8 experts, so their bytes are read twice.
+- **Sum of the parts:** a two-token step costs about 1.56x a one-token step. With the model's own guessing head (about 2 ms) and 70% correct guesses this gives 0.91-0.98x; at 89% (code) 1.01-1.09x. The head's cost and hit rates come from other people's reports, not from this machine.
+- **So:** dropped for ordinary text. It stays useful where a guess is free, such as copying text from the prompt.
+- 4 and 8 tokens are worse than one by one in some kernels: the registers run out.
+
 ## 2026-12-22 — full Qwen4-35B-A3B, one chat: every token 1.42-1.43x faster, output bit-identical to mlx-lm
 
 The whole 4-bit model (31.3 GB) on real text, the kernels of round 26 unchanged. M4 Pro 48 GB on mains, macOS 26.6.2, MLX 0.33.0, mlx-lm main bd0c171, no VM or Chrome, swap did not move, peak 32.6 GB. Greedy, 4 interleaved rounds of 128 tokens, two launches. `scripts/r27_full_qwen4.py`, `runs/r27/`.

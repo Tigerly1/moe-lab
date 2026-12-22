@@ -1,0 +1,27 @@
+{
+ "mlx": "0.33.0",
+ "full_model": false,
+ "tokens": 64,
+ "46": {
+  "same_bits": {
+   "stock": true,
+   "kernels": true
+  },
+  "different_tokens_in_text": 33,
+  "ms": {
+   "stock": [
+    10.867880287742803,
+    10.86920568172539
+   ],
+   "kernels": [
+    9.344490729124537,
+    9.349614429834581
+   ]
+  }
+ },
+ "peak_gb": 4.28772233,
+ "swap_mb": [
+  6265.0,
+  6265.0
+ ]
+}

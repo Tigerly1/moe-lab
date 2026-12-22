@@ -1,0 +1,14 @@
+stand-in: 40 layers, 4.1 GB, kernels support it: True
+values that differ from mlx-lm: {'router': 0, 'experts': 0, 'shared gate': 0, 'add_norm': 0, 'linear attention': 0}   (301 routings, 48 expert blocks, 3000 shared gates, 48 norms, 30 linear attentions)
+broken: ROUTE    ties take the smaller index first           3045 values differ
+broken: ROUTE    weights summed from the largest down       25436 values differ
+broken: ROUTE    times 1 / sum instead of a division        26149 values differ
+broken: GATE_UP  shared gate: sigmoid of an unrounded sum   25318 values differ
+broken: GATE_UP  gate * sigmoid not rounded                 53110 values differ
+broken: DOWN     sum of the experts in float32              34937 values differ
+broken: DOWN     product not rounded                        41290 values differ
+broken: ADD_NORM the sum h + x not rounded for the norm     15025 values differ
+broken: ADD_NORM no eps                                     39749 values differ
+broken: STEP     sigmoid instead of silu                    61390 values differ
+broken: STEP     norm not rounded before the gate           36606 values differ
+mutants not caught: 0 of 11

@@ -283,8 +283,24 @@ def qwen4_full_model():
     save(fig, "qwen4_full_model")
 
 
+def byte_wall():
+    """Full Qwen4 and Qwen3.6, short context: ms per token split into the reading of the weights and everything else."""
+    med = lambda f, c, a: np.median(R(f)[c][a]) if "r27" in f else np.median(R(f)[c]["ms"][a])
+    q4 = [np.mean([med(f"r27/time_{n}.json", "english", a) for n in (1, 2)]) for a in ("stock", "kernels +gate32")]
+    q36 = [np.mean([med(f"r31/full_{n}.json", "46", a) for n in (1, 2)]) for a in ("stock", "kernels")]
+    rows = [("Qwen4, mlx-lm", q4[0], 8.89), ("Qwen4, nasze kernele", q4[1], 8.89), ("Qwen3.6, mlx-lm", q36[0], 7.87), ("Qwen3.6, nasze kernele", q36[1], 7.87)]
+    fig, ax = plt.subplots(figsize=(6.4, 2.7))
+    for y, (_, ms, floor) in zip((3.3, 2.5, 1.0, 0.2), rows):
+        ax.barh(y, floor, height=0.62, color=MUTED, label="samo czytanie wag i stanu (228 GB/s)" if y > 3 else None)
+        ax.barh(y, ms - floor - 0.05, left=floor + 0.05, height=0.62, color=ACC, label="reszta: to można skrócić" if y > 3 else None)
+        ax.text(ms + 0.15, y, f"{ms:.1f} ms".replace(".", ","), va="center", fontsize=9.5, color=INK)
+    ax.set_yticks([3.3, 2.5, 1.0, 0.2], [r[0] for r in rows]); ax.grid(axis="y", visible=False); ax.set_axisbelow(True)
+    ax.set_xlim(0, 19); ax.set_xlabel("ms na token"); ax.legend(loc="upper center", bbox_to_anchor=(0.42, 1.2), fontsize=8.5, ncol=2, frameon=False)
+    save(fig, "byte_wall")
+
+
 if __name__ == "__main__":
     for f in (speedup_vs_T, unique_experts, per_layer, sustained, verify_bench, ablation, mxfp4, roofline_measured,
-              batch_scaling, server_and_llamacpp, load_policy, neuron_skip_quality, single_chat_stack, qwen4_exact_ladder, qwen4_full_model):
+              batch_scaling, server_and_llamacpp, load_policy, neuron_skip_quality, single_chat_stack, qwen4_exact_ladder, qwen4_full_model, byte_wall):
         f()
     unique_experts("routing_gptoss_stats.json", "unique_experts_gptoss")

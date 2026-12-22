@@ -94,3 +94,5 @@ Po poprawce kernele uruchomiono na całym Qwen4 ([`r27_full_qwen4.py`](../../scr
 </details>
 
 Wstecz: [4. Jak udowodnić brak straty](04_jak_udowodnic_brak_straty.md)
+
+Dalej: [6. Ściana bajtów](06_sciana_bajtow.md)

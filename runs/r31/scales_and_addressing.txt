@@ -1,0 +1,8 @@
+stand-in: 40 layers, 4.1 GB, kernels support it: True
+lm_head     MLX 1104.1 us (0 differ)  index 1162.7 us (0 differ)  moving pointer 1108.4 us (0 differ)  coded, table 1067.7 us (0 differ)
+            groups that keep the stored scale: 0.000%
+in_proj_qkv MLX 35.2 us (0 differ)  index 49.0 us (0 differ)  moving pointer 35.0 us (0 differ)  coded, table 38.3 us (0 differ)
+            groups that keep the stored scale: 1.367%
+out_proj    MLX 23.5 us (0 differ)  index 30.2 us (0 differ)  moving pointer 23.0 us (0 differ)  coded, table 25.7 us (0 differ)
+            groups that keep the stored scale: 0.000%
+experts     stock 109.4 us (0 differ)  index (2, 4) 87.5 us (0 differ)  index (4, 4) 87.2 us (0 differ)  index (2, 2) 87.2 us (0 differ)  moving (2, 4) 91.8 us (0 differ)  moving (4, 4) 92.3 us (0 differ)  moving (2, 2) 91.6 us (0 differ)

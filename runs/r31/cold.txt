@@ -1,0 +1,4 @@
+stand-in: 40 layers, 4.1 GB, kernels support it: True
+in_proj_qkv MLX 50.2  index 51.6  moving pointer 49.8  coded, table 48.6
+out_proj    MLX 31.7  index 33.1  moving pointer 31.0  coded, table 30.7
+experts     stock 122.8  index (2, 4) 97.2  index (4, 4) 96.9  moving (2, 4) 97.5  moving (4, 4) 97.9

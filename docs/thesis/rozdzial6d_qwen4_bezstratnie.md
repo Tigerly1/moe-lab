@@ -1,6 +1,6 @@
 # 6.13. Szybszy token bez zmiany wyniku: Qwen4-35B-A3B
 
-*Szkic roboczy z 22.12.2026. Liczby: `runs/r26/` i `runs/r27/`. Do przepisania własnymi słowami.*
+*Szkic roboczy z 22.12.2026. Liczby: `runs/r26/`, `runs/r27/` i `runs/r29/`–`runs/r31/`. Do przepisania własnymi słowami.*
 
 ## Pytanie
 
@@ -52,6 +52,17 @@ Zastępnik modelu: 4 prawdziwe warstwy powtórzone 10 razy, losowe wejście i `l
 
 Wykres pokazuje kolejne kroki bez warstwy n-gram; czarna kreska łączy dwa uruchomienia. Samo śledzenie warstw daje 1,06–1,09×. Większość zysku pochodzi z łączenia kerneli.
 
+## Długi kontekst
+
+Przy 4033 tokenach zwykła atencja Qwen4 wybiera do 512 bloków z pamięci podręcznej i dopiero na nich liczy. mlx-lm najpierw kopiuje wybrane klucze, potem je czyta. Nowy kernel czyta je od razu na miejscu. Wynik na zastępniku, dwa uruchomienia, ms na token:
+
+| kontekst | mlx-lm | kernele z poprzedniej tabeli | + atencja i warstwa n-gram |
+|---|---|---|---|
+| 46 | 15,65 / 15,58 | 11,20 / 11,16 | 10,96 / 10,86 (**1,43× / 1,44×**) |
+| 4033 | 18,14 / 17,50 | 12,74 / 12,57 | 11,59 / 11,60 (**1,55× / 1,51×**) |
+
+Bity są równe dla pamięci od 5 do 12 000 tokenów. Pomiar na pełnym modelu jest jeszcze do zrobienia.
+
 ## Dowód braku straty
 
 1. **Cała odpowiedź pełnego modelu:** surowe bity tokenów, wszystkich logarytmów prawdopodobieństw i pamięci podręcznej są równe. Sprawdzono 96 tokenów dla czterech promptów (angielski, polski, kod, dokument o 4033 tokenach) i 1000 tokenów dla promptu z kodem. Szybka ścieżka działała w 40 z 40 warstw.
@@ -64,9 +75,30 @@ Jedna zepsuta wersja nadal nie jest wykrywana: kolejność 16 sum częściowych 
 
 ## Czy to się przenosi
 
-Na zastępniku Qwen3-30B-A3B ta sama metoda dała **1,06×**, także co do bitu (kontekst 64: 1,066× i 1,065×; 2048: 1,064×). Zysk pochodzi prawie w całości z routera połączonego w jeden kernel. Śledzenie warstw nic tam nie dało (1,00×).
+| model | zysk | zgodność bitów | pomiar |
+|---|---|---|---|
+| Qwen4-35B-A3B | **1,43×** | tak | pełny model |
+| Qwen3.6-35B-A3B | **1,16×** | tak | pełny model |
+| Qwen3-30B-A3B | 1,06× | tak | zastępnik |
 
-Wniosek: zysk zależy od liczby małych, zależnych od siebie operacji. Qwen4 ma ich dużo, Qwen3 mało.
+Dla Qwen3.6 zmierzono 10,73 i 10,95 ms w mlx-lm oraz 9,24 i 9,43 ms z nowymi kernelami (kontekst 46, dwa uruchomienia). Przy 4000 tokenów zysk to 1,15× i 1,16×.
+
+Różnicę między modelami tłumaczy liczba bajtów. Token musi przeczytać wagi, których używa, oraz przeczytać i zapisać stan liniowej atencji. Tego czasu łączenie kerneli nie skróci.
+
+![Ściana bajtów](fig/byte_wall.png)
+
+| model | bajty na token | samo czytanie | ponad to w mlx-lm | ponad to u nas |
+|---|---|---|---|---|
+| Qwen4 | 2,03 GB | 8,9 ms | 7,8 ms | 2,7 ms |
+| Qwen3.6 | 1,80 GB | 7,9 ms | 3,0 ms | 1,5 ms |
+
+Wniosek: zysk zależy od liczby małych, zależnych od siebie operacji. Górną granicę da się policzyć przed napisaniem kernela, z samych nagłówków plików modelu.
+
+## Czy zgadywanie tokenów coś doda
+
+Kernele liczące dwa tokeny naraz mogą dać te same bity co dwa osobne kroki. Sprawdzono to na prawdziwych wagach dla 1, 2, 3, 4 i 8 tokenów. Drugi token kosztuje jednak ok. 0,56 pierwszego, bo ma własnych 8 ekspertów i ich bajty trzeba przeczytać osobno.
+
+Przy 70% trafień i głowicy zgadującej za ok. 2 ms daje to 0,91–0,98×, czyli stratę. To szacunek z sumy części. Koszt głowicy i odsetek trafień pochodzą z cudzych raportów.
 
 ## Co jest nasze, a co znane
 
@@ -75,7 +107,7 @@ Wniosek: zysk zależy od liczby małych, zależnych od siebie operacji. Qwen4 ma
 
 ## Ograniczenia
 
-1. Jeden układ (M4 Pro) i jeden model. Prompt korzysta ze zwykłej ścieżki, więc nie jest szybszy.
+1. Jeden układ (M4 Pro) i dwa pełne modele. Prompt korzysta ze zwykłej ścieżki, więc nie jest szybszy.
 2. Zgodność bitów dotyczy tego układu, systemu i MLX 0.33.0. Po aktualizacji testy trzeba powtórzyć.
 3. Zmierzono tylko wybór najlepszego tokenu (greedy). Losowanie działa na tych samych logitach, ale nie było mierzone.
 4. Kernele działają dla wag 4-bitowych w grupach po 64. Inne formaty wracają do zwykłej ścieżki.

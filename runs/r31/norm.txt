@@ -1,0 +1,4 @@
+300 cases x 4096 values against MLX, values that differ: 512 threads 0, 32 threads 0
+MLX: add, rms_norm      5.55 us
+512 threads             4.34 us
+32 threads              8.22 us

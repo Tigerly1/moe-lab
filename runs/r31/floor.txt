@@ -1,0 +1,17 @@
+Qwen3.6-35B-A3B-4bit 1.80 GB per token, 7.87 ms
+   linear attention                   570.4 MB   2.50 ms
+   experts                            566.2 MB   2.48 ms
+   lm_head                            286.1 MB   1.25 ms
+   full attention                     153.4 MB   0.67 ms
+   state of the linear attention      125.8 MB   0.55 ms
+   router, shared expert               93.1 MB   0.41 ms
+   norms                                0.3 MB   0.00 ms
+Qwen4-35B-A3B-4bit-text 2.03 GB per token, 8.89 ms
+   linear attention                   570.4 MB   2.50 ms
+   experts                            566.2 MB   2.48 ms
+   lm_head                            286.1 MB   1.25 ms
+   hyper-connections                  193.9 MB   0.85 ms
+   full attention                     160.7 MB   0.71 ms
+   state of the linear attention      125.8 MB   0.55 ms
+   router, shared expert              112.8 MB   0.49 ms
+   n-gram                              11.9 MB   0.05 ms
