@@ -4,6 +4,20 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-22 — all 40 layers of the real Qwen4 are bit-identical, checked in 1.8 GB instead of 33 GB
+
+A layer needs only the output of the layer before it. So the check keeps one real layer in memory: a real text through stock, the next 32 tokens through all kernels of rounds 26 to 34, then the next layer. `scripts/r35_layers.py`, `r35_lookup.py`, `runs/r35/`.
+
+| context | layers equal (outputs and caches) | logits that differ | peak memory |
+|---|---|---|---|
+| 46 | 40 of 40 | 0 | 1.5 GB |
+| 4000 | 40 of 40 | 0 | 1.8 GB |
+
+- **It can fail:** with a broken expert sum all 3 tested layers differ, from layer 0 on.
+- **It is the real model:** the mean probability of the real next word piece is 0.33 at context 4000 (chance: 0.000004).
+- **The n-gram tables (12 GB) stay on disk.** Both arms read the same rows, so the row numbers of the lookup kernel are checked apart, at the real table sizes: 0 of 32,128 differ, 3 broken versions caught.
+- **Not shown:** speed. 1.50x and 1.56x are from the stand-in; the last full-model time is 1.43x with the kernels of round 26.
+
 ## 2026-12-22 — full Qwen3.6: 1.23x with the attention state written every 4th token, bit-identical
 
 Every linear-attention layer reads and writes a 2.1 MB state for each token. Now it writes only every 4th token. In between, the kernel gives out what changed (the key, the correction and the decay of each head, 20 KB) and the next tokens repeat those updates in registers, in the same order and rounding. The layers write in turns. Same machine and model as below; two launches. `scripts/r34_*.py`, `runs/r34/`.
@@ -21,7 +35,7 @@ Every linear-attention layer reads and writes a 2.1 MB state for each token. Now
 - **The idea is not new.** DeltaLog (arXiv 2608.15533, August 2026) defers the same state write, also on Qwen3.6-35B-A3B: a dense base and a log of small updates, merged every 8th token. I built this before finding the paper.
 - **What differs here:** DeltaLog sums the log in closed form and calls its results "tolerance-equivalent" (output error up to 0.3%); here the updates are replayed in the original order and the bits are equal. DeltaLog reports 64 to 256 conversations on an H200 (1.08-1.20x per token), no result for one conversation; here it is one conversation on Apple. No mention of layers writing in turns was found there.
 
-**The same on Qwen4 (stand-in, two launches, full model pending).** Tokens, log-probabilities and caches equal stock.
+**The same on Qwen4 (stand-in, two launches; bits on the real layers above, full-model time pending).** Tokens, log-probabilities and caches equal stock.
 
 | context | stock | round 33 | + late state | gain |
 |---|---|---|---|---|

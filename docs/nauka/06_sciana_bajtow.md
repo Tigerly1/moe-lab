@@ -110,3 +110,14 @@ Zasada: policz, **ile liczb** naprawdę sprawdza test, a nie ile razy go urucham
 3. Macierz leżała w pamięci podręcznej, więc oszczędność bajtów nic nie dała. Został sam koszt dekodowania skali.
 
 </details>
+
+## Jak sprawdzić model 33 GB w 2 GB pamięci
+
+Warstwa 5 nie potrzebuje warstwy 6. Potrzebuje tylko tego, co wyszło z warstwy 4. Można więc iść w poprzek:
+
+```text
+zwykle:   token 1 przez 40 warstw, token 2 przez 40 warstw ...   (cały model w pamięci)
+tutaj:    warstwa 0 dla wszystkich tokenów, warstwa 1 dla wszystkich ...   (jedna warstwa w pamięci)
+```
+
+Wynik jest ten sam, bo token nigdy nie patrzy na przyszłe tokeny. Warunek: tekst musi być znany z góry. Tak sprawdzamy bity, ale **nie** szybkość, bo model nigdy nie działa w całości.

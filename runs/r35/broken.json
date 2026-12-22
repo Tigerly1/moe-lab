@@ -1,0 +1,29 @@
+{
+ "context": 46,
+ "tokens": 6,
+ "broken": true,
+ "layers": [
+  {
+   "layer": 0,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 8711,
+   "state": 0
+  },
+  {
+   "layer": 1,
+   "type": "linear_attention",
+   "n-gram": true,
+   "output": 16525,
+   "state": 522946
+  },
+  {
+   "layer": 2,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 24753,
+   "state": 538724
+  }
+ ],
+ "peak_gb": 1.016407632
+}

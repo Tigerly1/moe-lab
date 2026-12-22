@@ -36,20 +36,23 @@ class Step(base.Step):
         x, inj = mx.zeros((1, 1, h.shape[-1] // model.hc), h.dtype), mx.zeros((model.hc,), h.dtype)
         self.turn += 1
         for i, (l, c) in enumerate(zip(model.layers, cache, strict=True)):
-            if l.ple is not None:
-                h = layers._inject(h, x, inj[None, None])
-                h = h + self.ngram(l.ple, h, ids, c)
-                x, inj = mx.zeros_like(x), mx.zeros_like(inj)
-            if l.layer_type == "linear_attention":
-                late = getattr(c, "late", [])
-                write = (self.turn + i) % EVERY == 0 or len(late) == 3 * (EVERY - 1)
-                h, x, inj, c[0], *new = self.call(self.late[write], l, h, x, inj, c[0], c[1], *late)
-                if write:
-                    c[1], c.late = new[0], []
-                else:
-                    c.late = late + new
-                c.advance(1)
-            else:
-                h, x, inj = self.call(base._pre, l, h, x, inj)
-                h, x, inj = self.call(base._mlp, l, h, self.attention(l.self_attn, x, c), inj)
+            h, x, inj = self.layer(l, self.turn + i, h, x, inj, ids, c)
         return model.hyper_connection_mixer(layers._inject(h, x, inj[None, None]))
+
+    def layer(self, l, turn, h, x, inj, ids, c):
+        if l.ple is not None:
+            h = layers._inject(h, x, inj[None, None])
+            h = h + self.ngram(l.ple, h, ids, c)
+            x, inj = mx.zeros_like(x), mx.zeros_like(inj)
+        if l.layer_type == "linear_attention":
+            late = getattr(c, "late", [])
+            write = turn % EVERY == 0 or len(late) == 3 * (EVERY - 1)
+            h, x, inj, c[0], *new = self.call(self.late[write], l, h, x, inj, c[0], c[1], *late)
+            if write:
+                c[1], c.late = new[0], []
+            else:
+                c.late = late + new
+            c.advance(1)
+            return h, x, inj
+        h, x, inj = self.call(base._pre, l, h, x, inj)
+        return self.call(base._mlp, l, h, self.attention(l.self_attn, x, c), inj)

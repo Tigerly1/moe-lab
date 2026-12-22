@@ -63,7 +63,9 @@ Przy 4033 tokenach zwykła atencja Qwen4 wybiera do 512 bloków z pamięci podr�
 
 Bity są równe dla pamięci od 5 do 12 000 tokenów.
 
-Z nakładaniem i rzadszym zapisem stanu (opis niżej, przy Qwen3.6) zastępnik osiąga 10,43 / 10,44 ms przy 46 tokenach (**1,50×**) i 11,27 / 11,20 ms przy 4033 (**1,56× / 1,57×**). Pomiar tych trzech dodatków na pełnym modelu jest jeszcze do zrobienia.
+Z nakładaniem i rzadszym zapisem stanu (opis niżej, przy Qwen3.6) zastępnik osiąga 10,43 / 10,44 ms przy 46 tokenach (**1,50×**) i 11,27 / 11,20 ms przy 4033 (**1,56× / 1,57×**). Czas tych trzech dodatków na pełnym modelu jest jeszcze do zmierzenia.
+
+Równość bitów sprawdzono już na prawdziwych wagach wszystkich 40 warstw. Warstwa potrzebuje tylko wyjścia poprzedniej, więc w pamięci wystarczy jedna naraz: szczyt to 1,8 GB zamiast 33 GB. Dla kontekstu 46 i 4000 tokenów wyjścia, stany i logity 32 kolejnych tokenów są identyczne. Tabele n-gramów (12 GB) zostają na dysku, a numery wierszy liczone przez kernel sprawdzono osobno (`runs/r35/`).
 
 ## Dowód braku straty
 

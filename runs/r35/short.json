@@ -1,0 +1,290 @@
+{
+ "context": 46,
+ "tokens": 32,
+ "broken": false,
+ "layers": [
+  {
+   "layer": 0,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 1,
+   "type": "linear_attention",
+   "n-gram": true,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 2,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 3,
+   "type": "full_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 4,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 5,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 6,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 7,
+   "type": "full_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 8,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 9,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 10,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 11,
+   "type": "full_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 12,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 13,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 14,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 15,
+   "type": "full_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 16,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 17,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 18,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 19,
+   "type": "full_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 20,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 21,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 22,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 23,
+   "type": "full_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 24,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 25,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 26,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 27,
+   "type": "full_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 28,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 29,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 30,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 31,
+   "type": "full_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 32,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 33,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 34,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 35,
+   "type": "full_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 36,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 37,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 38,
+   "type": "linear_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  },
+  {
+   "layer": 39,
+   "type": "full_attention",
+   "n-gram": false,
+   "output": 0,
+   "state": 0
+  }
+ ],
+ "logits": 0,
+ "mean_probability_of_the_real_next_token": 0.07204934392023987,
+ "peak_gb": 1.475312676
+}

@@ -1,0 +1,32 @@
+{
+ "tokens": 33,
+ "46": {
+  "same_bits": {
+   "round 26": true,
+   "+ attention": true,
+   "+ n-gram": true,
+   "+ overlap": true,
+   "+ late state": true
+  },
+  "ms": {
+   "stock": [
+    15.502244787057862
+   ],
+   "round 26": [
+    11.18349477474112
+   ],
+   "+ attention": [
+    11.07364843483083
+   ],
+   "+ n-gram": [
+    10.82985415996518
+   ],
+   "+ overlap": [
+    10.68927734013414
+   ],
+   "+ late state": [
+    10.370545562182087
+   ]
+  }
+ }
+}

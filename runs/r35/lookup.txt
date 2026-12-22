@@ -1,0 +1,4 @@
+tables of 10000019 to 10000339 rows, 2008 tokens x 16 heads: 0 rows differ
+broken: older token after an end of text: 2296 rows differ
+broken: tokens swapped: 29664 rows differ
+broken: 32-bit hash: 32096 rows differ
