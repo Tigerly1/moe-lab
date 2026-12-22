@@ -4,6 +4,21 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-22 — Qwen4, 40 real layers: 1.53x on a short chat, 1.63x at 4033 tokens, bit-identical
+
+All kernels of rounds 26 to 34, one chat, the whole step from token to token. Two launches per context, `scripts/r29_time.py` with `TRIM=1`, `runs/r35/full_*`.
+
+| arm | context 46, ms | gain | context 4033, ms | gain |
+|---|---|---|---|---|
+| stock mlx-lm | 16.21 / 16.68 | 1.00x | 18.73 / 18.74 | 1.00x |
+| round 26 | 11.30 / 11.51 | 1.44x / 1.47x | 12.89 / 12.91 | 1.45x / 1.45x |
+| all kernels | 10.63 / 10.74 (94 tok/s) | **1.53x / 1.54x** | 11.48 / 11.53 (87 tok/s) | **1.63x / 1.63x** |
+
+- **Not the full 33 GB model.** The layers, the embedding and the output head are the real ones. The 12 GB of n-gram tables are cut to their first 10,007 rows each, so that the run needs 20 to 21 GB. The lookup does the same work on other rows; the text it writes is therefore not the model's text.
+- **What the cut changes in time is not settled.** With full tables (round 27, another prompt) stock took 16.65 ms at 46 and 18.5 ms at 4033, round 26 took 11.63 and 13.03. The confirmed gain with full tables stays 1.43x, with the kernels of round 26 only.
+- **Noise:** context 4033 is quiet (rounds within 2%). At 46 stock drifted from 16.2 to 18.5 ms in some rounds, once while Chrome was open; the best rounds of each arm give 1.53x and 1.54x. One earlier launch is discarded as too noisy (`full_46_noisy.json`).
+- **Bits:** tokens, log-probabilities and caches equal stock in every launch.
+
 ## 2026-12-22 — all 40 layers of the real Qwen4 are bit-identical, checked in 1.8 GB instead of 33 GB
 
 A layer needs only the output of the layer before it. So the check keeps one real layer in memory: a real text through stock, the next 32 tokens through all kernels of rounds 26 to 34, then the next layer. `scripts/r35_layers.py`, `r35_lookup.py`, `runs/r35/`.
@@ -16,10 +31,7 @@ A layer needs only the output of the layer before it. So the check keeps one rea
 - **It can fail:** with a broken expert sum all 3 tested layers differ, from layer 0 on.
 - **It is the real model:** the mean probability of the real next word piece is 0.33 at context 4000 (chance: 0.000004).
 - **The n-gram tables (12 GB) stay on disk.** Both arms read the same rows, so the row numbers of the lookup kernel are checked apart, at the real table sizes: 0 of 32,128 differ, 3 broken versions caught.
-- **Speed, preliminary, not a headline yet:** all 40 real layers in one run, context 46, n-gram tables cut to 10,007 rows each (20.1 GB instead of 32.6): 16.21 -> 10.63 ms, 1.53x, same bits (`full_46_1.json`, 6 rounds). Kernels of round 26 in the same run: 11.30 ms, 1.44x.
-  - Chrome opened during the measurement and the last two rounds are slower; the first four agree within 0.6%. An earlier launch was too noisy to use (stock 16.2 to 18.9 ms, `full_46_noisy.json`).
-  - The cut tables are not neutral: with full tables stock took 16.65 ms and round 26 11.63 ms, both 0.3 to 0.4 ms more. So 1.53x is for this setup, not for the full 33 GB model.
-  - Missing: a second quiet launch and context 4033. The confirmed full-model time stays 1.43x (round 26).
+- **Speed:** the entry above.
 
 ## 2026-12-22 — full Qwen3.6: 1.23x with the attention state written every 4th token, bit-identical
 
