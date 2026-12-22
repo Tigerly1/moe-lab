@@ -267,8 +267,24 @@ def qwen4_exact_ladder():
     save(fig, "qwen4_exact_ladder")
 
 
+def qwen4_full_model():
+    """Full Qwen4-35B-A3B: tokens per second, stock against the bit-identical kernels, mean of two launches."""
+    runs = [R(f"r27/time_{n}.json") for n in (1, 2)]
+    arms = [("stock", "mlx-lm", MUTED), ("kernels +gate32", "nasze kernele, te same bity", ACC)]
+    fig, ax = plt.subplots(figsize=(6.0, 3.0))
+    for j, (arm, label, color) in enumerate(arms):
+        ms = [np.mean([np.median(r[c][arm]) for r in runs]) for c in ("english", "long")]
+        x = np.arange(2) + (j - 0.5) * 0.34
+        ax.bar(x, [1e3 / m for m in ms], width=0.32, color=color, label=label)
+        for xi, m in zip(x, ms):
+            ax.text(xi, 1e3 / m + 1, f"{1e3 / m:.0f}", ha="center", fontsize=9.5, color=INK)
+    ax.set_xticks([0, 1], ["krótki kontekst (46)", "długi kontekst (4033)"]); ax.grid(axis="x", visible=False)
+    ax.set_axisbelow(True); ax.set_ylim(0, 108); ax.set_ylabel("tokeny na sekundę"); ax.legend(loc="upper right", fontsize=8.5, ncol=2)
+    save(fig, "qwen4_full_model")
+
+
 if __name__ == "__main__":
     for f in (speedup_vs_T, unique_experts, per_layer, sustained, verify_bench, ablation, mxfp4, roofline_measured,
-              batch_scaling, server_and_llamacpp, load_policy, neuron_skip_quality, single_chat_stack, qwen4_exact_ladder):
+              batch_scaling, server_and_llamacpp, load_policy, neuron_skip_quality, single_chat_stack, qwen4_exact_ladder, qwen4_full_model):
         f()
     unique_experts("routing_gptoss_stats.json", "unique_experts_gptoss")

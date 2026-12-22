@@ -24,21 +24,21 @@ def esc(s):
 # ---------- figure 1: where time goes per token (memory vs compute) ----------
 def fig_wall():
     W, H, x0, x1 = 680, 170, 150, 640
-    ms_mem, ms_cmp = 7.9, 0.5   # 1.9 GB / 240 GB/s ; ~3.6 GFLOP-ish active compute at several TFLOP/s
+    ms_mem, ms_cmp = 7.1, 0.5   # 1.7 GB / 240 GB/s ; ~3.6 GFLOP-ish active compute at several TFLOP/s
     sc = (x1 - x0) / 9.0
-    s = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Czas na token: pamięć 7,9 ms, obliczenia około 0,5 ms">']
+    s = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Czas na token: pamięć 7,1 ms, obliczenia około 0,5 ms">']
     for v in range(0, 10, 2):
         x = x0 + v * sc
         s.append(f'<line x1="{x:.0f}" y1="22" x2="{x:.0f}" y2="128" class="grid"/>'
                  f'<text x="{x:.0f}" y="146" class="tick" text-anchor="middle">{v} ms</text>')
-    rows = [("Czytanie wag z pamięci", ms_mem, "mem", "1,9 GB ÷ 240 GB/s = 7,9 ms"),
-            ("Obliczenia", ms_cmp, "cmp", "≈ 0,5 ms")]
+    rows = [("Czytanie wag z pamięci", ms_mem, "mem", "1,7 GB ÷ 240 GB/s = 7,1 ms"),
+            ("Obliczenia", ms_cmp, "cmp", "≈ 0,5 ms (szacunek)")]
     for i, (lab, v, cls, note) in enumerate(rows):
         y = 34 + i * 50
         s.append(f'<text x="{x0 - 10}" y="{y + 17}" class="lab" text-anchor="end">{lab}</text>'
                  f'<rect x="{x0}" y="{y}" width="{v * sc:.1f}" height="26" rx="3" class="{cls}"/>'
                  f'<text x="{x0 + v * sc + 8:.1f}" y="{y + 17}" class="val">{note}</text>')
-    s.append(f'<text x="{x0}" y="{H - 4}" class="cap">Qwen3-30B-A3B, 4 bity, jeden token. Sufit: 1 / 7,9 ms ≈ 126 tok/s.</text>')
+    s.append(f'<text x="{x0}" y="{H - 4}" class="cap">Qwen3-30B-A3B, 4 bity, jeden token. Sufit: 1 / 7,1 ms ≈ 140 tok/s.</text>')
     s.append("</svg>")
     return "".join(s)
 

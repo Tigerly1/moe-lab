@@ -1,0 +1,16 @@
+{
+ "fp32: width against one token": {
+  "2": 8.06609648407175e-07,
+  "4": 8.730935974199383e-07
+ },
+ "checkpoint precision: width against one token": {
+  "2": 0.035410795360803604,
+  "4": 0.033022135496139526
+ },
+ "checkpoint precision against fp32 of the same width": {
+  "1": 0.050119832158088684,
+  "2": 0.04530166834592819,
+  "4": 0.04933144524693489
+ },
+ "peak_gb": 20.150821834
+}

@@ -4,11 +4,39 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-22 — full Qwen4-35B-A3B, one chat: every token 1.42-1.43x faster, output bit-identical to mlx-lm
+
+The whole 4-bit model (31.3 GB) on real text, the kernels of round 26 unchanged. M4 Pro 48 GB on mains, macOS 26.6.2, MLX 0.33.0, mlx-lm main bd0c171, no VM or Chrome, swap did not move, peak 32.6 GB. Greedy, 4 interleaved rounds of 128 tokens, two launches. `scripts/r27_full_qwen4.py`, `runs/r27/`.
+
+ms per token (tok/s), launch 1 / 2:
+
+| arm | context 46 | gain | context 4033 | gain |
+|---|---|---|---|---|
+| stock mlx-lm | 16.65 / 16.66 (60) | 1.00x | 18.50 / 18.59 (54) | 1.00x |
+| kernels + traced layers | 11.97 / 11.93 (84) | 1.39x / 1.40x | 13.36 / 13.35 (75) | 1.39x / 1.39x |
+| + router cast once | 11.62 / 11.64 (86) | **1.43x / 1.43x** | 13.04 / 13.03 (77) | **1.42x / 1.43x** |
+
+- **Bits:** tokens, raw log-probabilities and all cache arrays equal stock for 96 tokens on 4 prompts (English, Polish, code, 4033-token document), and for 1000 tokens on the code prompt (`bits.json`, `bits_1000.json`).
+- **The fast path really ran:** 40 of 40 layers, asserted by the script.
+- **The baseline is fair:** plain `mlx_lm generate`, with none of this code, gives 60.2 tok/s on the same prompt; the script gives 60.1.
+- **The stand-in was honest:** it predicted 1.37-1.42x.
+- **Not measured:** other chips, sampling, batches, oMLX and mlx-serve on this machine. The prompt itself is not faster: it runs the stock path.
+- The checkpoint names its type `qwen4_moe`, which mlx-lm main does not know; it loads as `qwen4_exp`, weights unchanged.
+
+## 2026-12-22 — guessing tokens on Qwen4 is not lossless with stock code (probe, no gain claimed)
+
+Full Qwen4, synchronous steps, two launches (`scripts/r28_*.py`, `runs/r28/`).
+
+- **Cost against the fused one-token step (13.5 ms when synchronous):** stock with 1 token 1.43x, with 2 tokens 1.85x, with 4 tokens 2.63x. Against stock's own one-token step, 2 tokens cost 1.29x.
+- **Bits:** a stock step with 2 to 4 tokens differs from one-token steps by 9-10% in the logits; the top token is equal in 43-44 of 48 positions. Guessing with it would change the answer.
+- **It is rounding, not a bug:** with every float in float32 both widths agree to 8e-7 on the first 12 layers. In checkpoint precision both are equally far from float32 (4.5-5.0%).
+- **So:** exact guessing needs two-token kernels that repeat the one-token arithmetic. Not built.
+
 ## 2026-12-22 — Qwen4-35B-A3B, one chat: ~1.4x faster per token with bit-identical output (stand-in)
 
 Three sets of Metal kernels for one token, layers traced once, and router weights cast to float32 once. M4 Pro on mains, macOS 26.6.2, MLX 0.33.0, mlx-lm main bd0c171. Code: `scripts/r26_{hyper,moe,delta,model}.py`; results: `runs/r26/`.
 
-**Stand-in, not the full model:** 4 real layers x 10, random embedding and lm_head, one random n-gram layer with small tables. The full Qwen4 has not been run.
+**Stand-in, not the full model:** 4 real layers x 10, random embedding and lm_head, one random n-gram layer with small tables. The full model is in the entry above.
 
 With the n-gram layer and MLX's default buffer cache (`r26_full_check.py`), ms per token:
 

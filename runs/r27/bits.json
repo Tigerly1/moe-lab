@@ -1,0 +1,71 @@
+{
+ "mlx": "0.33.0",
+ "tokens": 96,
+ "context": {
+  "english": 46,
+  "polish": 48,
+  "code": 47,
+  "long": 4033
+ },
+ "english": {
+  "stock repeats itself": true,
+  "kernels": {
+   "tokens": true,
+   "log-probabilities": true,
+   "caches": true
+  },
+  "kernels +gate32": {
+   "tokens": true,
+   "log-probabilities": true,
+   "caches": true
+  }
+ },
+ "polish": {
+  "stock repeats itself": true,
+  "kernels": {
+   "tokens": true,
+   "log-probabilities": true,
+   "caches": true
+  },
+  "kernels +gate32": {
+   "tokens": true,
+   "log-probabilities": true,
+   "caches": true
+  }
+ },
+ "code": {
+  "stock repeats itself": true,
+  "kernels": {
+   "tokens": true,
+   "log-probabilities": true,
+   "caches": true
+  },
+  "kernels +gate32": {
+   "tokens": true,
+   "log-probabilities": true,
+   "caches": true
+  }
+ },
+ "long": {
+  "stock repeats itself": true,
+  "kernels": {
+   "tokens": true,
+   "log-probabilities": true,
+   "caches": true
+  },
+  "kernels +gate32": {
+   "tokens": true,
+   "log-probabilities": true,
+   "caches": true
+  }
+ },
+ "fast_layers": {
+  "kernels": 40,
+  "kernels +gate32": 40
+ },
+ "peak_gb": 32.559859597,
+ "swap_mb": [
+  5644.69,
+  5644.69
+ ]
+}

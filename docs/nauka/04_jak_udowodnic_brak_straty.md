@@ -56,6 +56,8 @@ To dowód dla warstwy. Osobno trzeba sprawdzić cały model.
 
 Przykład niedokończonego dowodu: połączone kernele z #2053 i #2054 różnią się od oryginału o 2–3% na zastępniku Qwen4. Bez porównania z fp32 nie wolno ich tam nazwać bezstratnymi (ten sam plik, 2026-12-22). Runda 26 zastąpiła je kernelami zgodnymi co do bitu ([część 5](05_kernel_co_do_bitu.md)).
 
+**Rachunek w fp32 odróżnia zaokrąglenie od błędu.** Krok z 2 tokenami w mlx-lm daje na Qwen4 logity inne o ok. 10% niż dwa kroki po jednym tokenie. Wygląda to na błąd w kodzie. Po zamianie wszystkich liczb na fp32 różnica na pierwszych 12 warstwach spadła z 3,5·10⁻² do 8·10⁻⁷ ([`r28_fp32.py`](../../scripts/r28_fp32.py)). Obie ścieżki liczą więc to samo, a różnicę robi zaokrąglanie do bf16.
+
 ### Poniżej: przybliżenie
 
 Pomijanie neuronów czyta mniej wag. Średnia jakość na tekście prawie się nie zmienia, ale na jednym zestawie wybór najlepszego tokenu zgadza się w 94,4% przypadków. To świadomy kompromis, a nie brak straty. Opis: [rozdział 6.11](../thesis/rozdzial6b_jedna_rozmowa.md).

@@ -1,0 +1,26 @@
+{
+ "mlx": "0.33.0",
+ "tokens": 1000,
+ "context": {
+  "english": 46,
+  "polish": 48,
+  "code": 47,
+  "long": 4033
+ },
+ "code": {
+  "kernels +gate32": {
+   "tokens": true,
+   "log-probabilities": true,
+   "caches": true
+  }
+ },
+ "fast_layers": {
+  "kernels +gate32": 40
+ },
+ "peak_gb": 31.612300352,
+ "swap_mb": [
+  5644.69,
+  5644.69
+ ],
+ "note": "one prompt, stock once, fastest arm once"
+}

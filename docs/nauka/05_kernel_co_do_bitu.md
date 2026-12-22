@@ -65,6 +65,15 @@ Zastępnik nie miał warstwy n-gram, a prawdziwy Qwen4 ma ją jako drugą warstw
 
 Wniosek: poza bitami sprawdź, czy szybka ścieżka w ogóle się uruchamia.
 
+## Sprawdzian na pełnym modelu
+
+Po poprawce kernele uruchomiono na całym Qwen4 ([`r27_full_qwen4.py`](../../scripts/r27_full_qwen4.py)):
+
+- **Czas:** 16,65 → 11,62 ms na token, 1,43×. Zastępnik przewidział 1,37–1,42×.
+- **Bity:** równe dla czterech promptów i dla odpowiedzi o długości 1000 tokenów.
+- **Szybka ścieżka:** skrypt liczy warstwy i przerywa pracę, jeżeli jest ich mniej niż 40.
+- **Punkt odniesienia:** osobno zmierzono zwykłe `mlx_lm generate`. Zaniżona baza to najłatwiejszy sposób na fałszywy zysk.
+
 ## Ćwiczenia
 
 1. Hyper-connection skrócono z 38 do 19 µs, a jest ich 80 na token. Ile milisekund to daje? W pełnym kroku zysk wyniósł ok. 1,5 ms (z 14,7 do 13,2 ms). Porównaj.
