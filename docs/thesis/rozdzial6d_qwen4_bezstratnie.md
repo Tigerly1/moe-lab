@@ -72,6 +72,17 @@ Z nakładaniem i rzadszym zapisem stanu (opis niżej, przy Qwen3.6) zastępnik o
 
 Tokeny, logarytmy prawdopodobieństw i pamięć podręczna są w obu uruchomieniach identyczne z mlx-lm.
 
+**Zastrzeżenie: punkt odniesienia.** Powyższe liczby dotyczą domyślnych ustawień MLX. MLX dzieli pracę na bufory poleceń, a ich wielkość można zmienić (`MLX_MAX_OPS_PER_BUFFER`, `MLX_MAX_MB_PER_BUFFER`). Większe bufory przyspieszają sam mlx-lm, a nowym kernelom prawie nic nie dają, bo te mają mało operacji. Kontekst 46, ms na token:
+
+| ustawienie (operacje / MB) | mlx-lm | wszystkie kernele | zysk |
+|---|---|---|---|
+| Qwen4, 50 / 50 (domyślne) | 17,68 / 16,63 | 11,06 / 10,72 | 1,60× / 1,55× |
+| Qwen4, 200 / 2048 | 14,97 / 15,19 | 10,55 / 10,88 | **1,42× / 1,40×** |
+| Qwen3.6, 50 / 50 (domyślne) | 11,11 | 9,00 | 1,23× |
+| Qwen3.6, 200 / 2048 | 10,66 / 10,63 | 9,02 / 9,04 | **1,18× / 1,18×** |
+
+Qwen4 mierzono tu ze skróconymi tabelami n-gramów (20 GB), a Qwen3.6 w całości. Dla 4033 tokenów Qwen4 nie ma pomiaru z dostrojonymi buforami, bo zabrakło pamięci. Surowe dane: `runs/r40/`, `runs/r41/`.
+
 Równość bitów można sprawdzić także bez ładowania całego modelu. Warstwa potrzebuje tylko wyjścia poprzedniej, więc w pamięci wystarczy jedna naraz: szczyt to 1,8 GB zamiast 33 GB. Dla kontekstu 46 i 4000 tokenów wyjścia, stany i logity 32 kolejnych tokenów są identyczne. Tabele n-gramów (12 GB) zostają na dysku, a numery wierszy liczone przez kernel sprawdzono osobno (`runs/r35/`).
 
 ## Dowód braku straty
@@ -88,8 +99,8 @@ Jedna zepsuta wersja nadal nie jest wykrywana: kolejność 16 sum częściowych 
 
 | model | zysk | zgodność bitów | pomiar |
 |---|---|---|---|
-| Qwen4-35B-A3B | **1,58–1,60×** | tak | pełny model |
-| Qwen3.6-35B-A3B | **1,23×** | tak | pełny model |
+| Qwen4-35B-A3B | **1,58–1,60×**; 1,40–1,42× wobec dostrojonego MLX | tak | pełny model; dostrojony ze skróconymi tabelami |
+| Qwen3.6-35B-A3B | **1,23×**; 1,18× wobec dostrojonego MLX | tak | pełny model |
 | Qwen3-30B-A3B | 1,06× | tak | zastępnik |
 
 Dla Qwen3.6 zmierzono 10,95 i 10,97 ms w mlx-lm oraz 8,90 i 8,92 ms z nowymi kernelami (kontekst 46, dwa uruchomienia). Przy 4000 tokenów zysk to 1,22× w obu.

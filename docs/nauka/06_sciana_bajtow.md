@@ -17,7 +17,7 @@ Szybciej się nie da, dopóki czytasz te same bajty. Reszta czasu to czekanie je
 
 ![Ściana bajtów](../thesis/fig/byte_wall.png)
 
-Szara część zostaje. Skracać można tylko niebieską. Dlatego ta sama metoda dała 1,58–1,60× na Qwen4 i 1,23× na Qwen3.6.
+Szara część zostaje. Skracać można tylko niebieską. Dlatego ta sama metoda dała 1,58–1,60× na Qwen4 i 1,23× na Qwen3.6. To liczby dla domyślnych ustawień MLX. Wobec dostrojonego MLX zostaje 1,40–1,42× i 1,18×.
 
 ## Skąd biorą się te 1,80 GB
 

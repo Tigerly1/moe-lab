@@ -4,6 +4,21 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-23 — correction: Qwen4 is about 1.4x against a tuned MLX, not 1.6x
+
+The 1.58-1.60x of round 35 holds at MLX's default buffer limits. With larger limits plain mlx-lm gets faster by itself, and our kernels gain almost nothing from them. Context 46, same bits in every run, M4 Pro on battery. `runs/r41/`.
+
+| limits (ops / MB) | stock | all kernels | gain |
+|---|---|---|---|
+| 50 / 50 (default), two launches | 17.68 / 16.63 ms | 11.06 / 10.72 ms | 1.60x / 1.55x |
+| 200 / 2048, two launches | 14.97 / 15.19 ms | 10.55 / 10.88 ms | **1.42x / 1.40x** |
+| 1000 / 4096, one launch | 14.96 ms | 10.67 ms | 1.40x |
+
+- **Model:** the real Qwen4 with only the first 10,007 rows of each n-gram table: 20 GB, not 32. The layers, weights and kernels are the real ones. The whole model at tuned limits is not measured: the guard stopped that run while loading, because swap grew.
+- **Long context is open:** at 4033 tokens the tuned runs were stopped twice at the 23 GB limit, because large buffers hold more memory in the prefill. The 1.66-1.67x at 4033 is a default-limit number.
+- **Noise:** the default-limit runs were noisy (stock 16.6 to 18.6 ms).
+- **Rule from now on:** report both baselines, default and tuned.
+
 ## 2026-12-23 — full Qwen3.6-35B-A3B: attention kernel 1.04-1.05x, all kernels 1.18x against a tuned MLX
 
 Real model, 4-bit, M4 Pro on battery, MLX 0.33.0, same bits in every run, peak 19.8-21.5 GB, swap unchanged. `runs/r40/`.
@@ -23,7 +38,7 @@ Real model, 4-bit, M4 Pro on battery, MLX 0.33.0, same bits in every run, peak 1
 | 50 / 2048 | 10.84 ms | 1.052x | 1.166x | 1.208x |
 | 200 / 2048 | 10.66 / 10.63 ms | 1.038x | 1.137x / 1.134x | 1.182x / 1.176x |
 
-**Best against best: 10.63-10.66 -> 8.97-9.00 ms, about 1.18x** for the whole step and 1.14x for the two blocks. The 1.23x of round 34 holds only at the default limits. Qwen4 still needs this check.
+**Best against best: 10.63-10.66 -> 8.97-9.00 ms, about 1.18x** for the whole step and 1.14x for the two blocks. The 1.23x of round 34 holds only at the default limits.
 
 ## 2026-12-23 — MLX sometimes copies the KV cache for one token (cause of a shrinking gain)
 
@@ -44,7 +59,7 @@ mlx#4521 reports that on an M5 Max a larger MB limit takes away most of the gain
 | 25 / 2048 | 10.80 ms | 1.048x | 1.099x | 1.161x |
 | 200 / 2048 | 10.66 ms | 1.038x | 1.091x | 1.138x |
 
-**Best against best: 10.66 -> 9.27 ms, 1.15x.** The older full-model results (Qwen4 1.58-1.67x, Qwen3.6 1.23x) were measured at the default limits only. Qwen3.6 is checked in the entry above; Qwen4 is open.
+**Best against best: 10.66 -> 9.27 ms, 1.15x.** The older full-model results (Qwen4 1.58-1.67x, Qwen3.6 1.23x) were measured at the default limits only. Both are now checked in the entries above.
 
 ## 2026-12-23 — one-kernel attention as a small mlx-lm change, on a real model
 
@@ -84,7 +99,7 @@ Which piece would be worth a small pull request? Each arm replaces one block's `
 - **Nobody has the attention block open,** and it adds to either MoE version.
 - **Tracing the layers does nothing here,** as on Qwen3-MoE. On Qwen4 it gave 1.06-1.09x.
 
-## 2026-12-23 — the whole Qwen4-35B-A3B: 1.58-1.60x on a short chat, 1.66-1.67x at 4033 tokens, bit-identical
+## 2026-12-23 — the whole Qwen4-35B-A3B at default MLX limits (about 1.4x against tuned limits): 1.58-1.60x on a short chat, 1.66-1.67x at 4033 tokens, bit-identical
 
 All kernels of rounds 26 to 34 on the whole 4-bit model (31.3 GB, nothing cut), one chat, the whole step from token to token, 4 rounds of 64 tokens. Two launches. `scripts/r29_time.py`, `runs/r35/whole_1.json`, `whole_2.json`.
 
