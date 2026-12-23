@@ -4,6 +4,27 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-23 — full Qwen3.6-35B-A3B: attention kernel 1.04-1.05x, all kernels 1.18x against a tuned MLX
+
+Real model, 4-bit, M4 Pro on battery, MLX 0.33.0, same bits in every run, peak 19.8-21.5 GB, swap unchanged. `runs/r40/`.
+
+**The small mlx-lm change alone** (`scripts/r38_real.py`, two launches each):
+
+| prompt | main | change | gain |
+|---|---|---|---|
+| 64 tokens | 11.21 / 11.25 ms | 10.70 / 10.72 ms | 1.047x / 1.046x |
+| 2048 tokens | 11.51 / 11.55 ms | 11.03 / 11.07 ms | 1.043x / 1.044x |
+
+**All kernels, context 46, by MLX buffer limits** (ops / MB; one launch, two for the last row):
+
+| limits | stock | attention | attention + MoE | whole step |
+|---|---|---|---|---|
+| 50 / 50 (default) | 11.11 ms | 1.043x | 1.184x | 1.235x |
+| 50 / 2048 | 10.84 ms | 1.052x | 1.166x | 1.208x |
+| 200 / 2048 | 10.66 / 10.63 ms | 1.038x | 1.137x / 1.134x | 1.182x / 1.176x |
+
+**Best against best: 10.63-10.66 -> 8.97-9.00 ms, about 1.18x** for the whole step and 1.14x for the two blocks. The 1.23x of round 34 holds only at the default limits. Qwen4 still needs this check.
+
 ## 2026-12-23 — MLX sometimes copies the KV cache for one token (cause of a shrinking gain)
 
 - **Seen:** on the real Qwen3.5-2B the one-kernel attention gave 1.04x at 64 tokens and 1.01-1.02x at 2048. The kernel does the same work at any length.
@@ -23,14 +44,14 @@ mlx#4521 reports that on an M5 Max a larger MB limit takes away most of the gain
 | 25 / 2048 | 10.80 ms | 1.048x | 1.099x | 1.161x |
 | 200 / 2048 | 10.66 ms | 1.038x | 1.091x | 1.138x |
 
-**Best against best: 10.66 -> 9.27 ms, 1.15x.** The older full-model results (Qwen4 1.58-1.67x, Qwen3.6 1.23x) were measured at the default limits only and need the same check.
+**Best against best: 10.66 -> 9.27 ms, 1.15x.** The older full-model results (Qwen4 1.58-1.67x, Qwen3.6 1.23x) were measured at the default limits only. Qwen3.6 is checked in the entry above; Qwen4 is open.
 
 ## 2026-12-23 — one-kernel attention as a small mlx-lm change, on a real model
 
 `gated_delta_net_step`, for Qwen3.5 and Qwen3.6. Real Qwen3.5-2B, 4-bit, MLX 0.33.0, M4 Pro: 1.038x / 1.040x at a 64-token prompt (two launches), 1.03x at 1024, 1.01-1.02x at 2048; 1.032-1.042x over a 1024-token answer. Stand-in of the Qwen3.6 shape at 4000 tokens: 1.041x / 1.039x. Same bits everywhere. 31 of 31 broken versions are caught; 11 tests pass on MLX 0.33.0 and 0.32.4. `scripts/r38_*.py`, `runs/r38/`.
 
 - **Prior art:** closed PR mlx-lm#1741 fused the convolution part for 1.7-2.2%.
-- **Not checked:** the full Qwen3.6, other chips.
+- **Not checked:** other chips. The full Qwen3.6 is in the entry above.
 
 ## 2026-12-23 — linear attention of Qwen3.6 in one kernel, and the gain over a long answer (stand-in)
 

@@ -76,9 +76,10 @@ Bez drugiej połowy zielony test znaczy mało. Tak wyszło na jaw, że pierwsza 
 |---|---|---|
 | prawdziwy Qwen3.5-2B, prompt 64 | 1,04× | równe |
 | ten sam model, prompt 2048 | 1,01–1,02× | równe |
-| kształt Qwen3.6 (atrapa), 46 i 4000 tokenów | 1,04–1,05× | równe |
+| **pełny Qwen3.6**, prompt 64 | 1,05× | równe |
+| **pełny Qwen3.6**, prompt 2048 | 1,04× | równe |
 
-M4 Pro, MLX 0.33.0. Pełnego Qwen3.6 z tym kernelem jeszcze nie mierzono.
+M4 Pro, MLX 0.33.0.
 
 ## Zagadka: czemu zysk malał z długością rozmowy
 

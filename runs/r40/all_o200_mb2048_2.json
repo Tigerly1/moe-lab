@@ -1,0 +1,25 @@
+{
+ "full_model": true,
+ "context": 46,
+ "same_bits": {
+  "stock": true,
+  "one kernel + MoE block": true,
+  "whole step (round 34)": true
+ },
+ "ms": {
+  "stock": [
+   10.629677919611808,
+   10.634459651237915
+  ],
+  "one kernel + MoE block": [
+   9.377876984044201,
+   9.376481489559252
+  ],
+  "whole step (round 34)": [
+   9.039782394196779,
+   9.034878969754256
+  ]
+ },
+ "windows": {},
+ "peak_gb": 20.281008312
+}
