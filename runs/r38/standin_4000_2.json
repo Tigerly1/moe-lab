@@ -1,0 +1,22 @@
+{
+ "full_model": false,
+ "context": 4000,
+ "same_bits": {
+  "attention one kernel": true,
+  "stock": true
+ },
+ "ms": {
+  "attention one kernel": [
+   11.099955699007426,
+   11.126662696903896,
+   11.126402780295365
+  ],
+  "stock": [
+   11.528699078582346,
+   11.557404761246982,
+   11.566362428730207
+  ]
+ },
+ "windows": {},
+ "peak_gb": 4.947829454
+}

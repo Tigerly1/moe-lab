@@ -4,6 +4,34 @@ Verified results only: re-measured (≥2 process launches or `moelab.compare`), 
 Entries that do not meet this rule are marked in place (see the 2026-11-10 verification pass).
 Hardware: Apple M4 Pro, 48 GB, unless stated. Details and caveats: `docs/RESULTS.md`.
 
+## 2026-12-23 — MLX sometimes copies the KV cache for one token (cause of a shrinking gain)
+
+- **Seen:** on the real Qwen3.5-2B the one-kernel attention gave 1.04x at 64 tokens and 1.01-1.02x at 2048. The kernel does the same work at any length.
+- **Cause:** a command buffer keeps its inputs alive until it finishes. If it still holds the KV cache, the next token cannot write in place and MLX copies the array. Fewer ops per token mean fewer, longer buffers.
+- **Check:** with `MLX_MAX_OPS_PER_BUFFER=25` the gain at 2048 is back at 1.038x (one launch per setting). In a plain attention model (1.7B shape, 512 tokens) the default limit copies 3-5 key arrays per token and 25 copies none: 5.00 / 5.03 -> 4.69 / 4.69 ms, two launches. At 1024-4096 tokens the difference is about 2%, at 8192 about 1%. `scripts/r39_copy.py`, `runs/r39/`.
+- **Not separated:** how much of the 6% is the copy and how much is the more frequent commit.
+- **Prior art:** the limits are discussed in mlx#4521 (other direction: larger limits are faster on launch-heavy models). I found no report of the copies; keyword search only.
+
+### Our gains against a tuned baseline (stand-in, context 46, one launch per setting)
+
+mlx#4521 reports that on an M5 Max a larger MB limit takes away most of the gain of fused expert kernels. On the M4 Pro:
+
+| ops / MB limit | stock | attention kernel | MoE block | both |
+|---|---|---|---|---|
+| 50 / 50 (default) | 10.97 ms | 1.041x | 1.120x | 1.183x |
+| 50 / 2048 | 10.74 ms | 1.045x | 1.100x | 1.159x |
+| 25 / 2048 | 10.80 ms | 1.048x | 1.099x | 1.161x |
+| 200 / 2048 | 10.66 ms | 1.038x | 1.091x | 1.138x |
+
+**Best against best: 10.66 -> 9.27 ms, 1.15x.** The older full-model results (Qwen4 1.58-1.67x, Qwen3.6 1.23x) were measured at the default limits only and need the same check.
+
+## 2026-12-23 — one-kernel attention as a small mlx-lm change, on a real model
+
+`gated_delta_net_step`, for Qwen3.5 and Qwen3.6. Real Qwen3.5-2B, 4-bit, MLX 0.33.0, M4 Pro: 1.038x / 1.040x at a 64-token prompt (two launches), 1.03x at 1024, 1.01-1.02x at 2048; 1.032-1.042x over a 1024-token answer. Stand-in of the Qwen3.6 shape at 4000 tokens: 1.041x / 1.039x. Same bits everywhere. 31 of 31 broken versions are caught; 11 tests pass on MLX 0.33.0 and 0.32.4. `scripts/r38_*.py`, `runs/r38/`.
+
+- **Prior art:** closed PR mlx-lm#1741 fused the convolution part for 1.7-2.2%.
+- **Not checked:** the full Qwen3.6, other chips.
+
 ## 2026-12-23 — linear attention of Qwen3.6 in one kernel, and the gain over a long answer (stand-in)
 
 One kernel does everything between the four projections and `out_proj` for one token. It never reads quantized weights. `scripts/r37_one_kernel.py`, `runs/r37/`. Stand-in of the Qwen3.6 shape with repeated layers, M4 Pro, MLX 0.33.0, two launches each.

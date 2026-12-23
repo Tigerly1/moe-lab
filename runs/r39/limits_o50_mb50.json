@@ -1,0 +1,30 @@
+{
+ "full_model": false,
+ "context": 46,
+ "same_bits": {
+  "stock": true,
+  "attention one kernel": true,
+  "MoE block": true,
+  "one kernel + MoE block": true
+ },
+ "ms": {
+  "stock": [
+   10.976142859795974,
+   10.964514554611274
+  ],
+  "attention one kernel": [
+   10.511262556685814,
+   10.560729507622975
+  ],
+  "MoE block": [
+   9.793123684912212,
+   9.799100521449295
+  ],
+  "one kernel + MoE block": [
+   9.271648139618929,
+   9.281359125106107
+  ]
+ },
+ "windows": {},
+ "peak_gb": 4.287722334
+}
